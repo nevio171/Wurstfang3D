@@ -455,7 +455,7 @@
     }
 
     const owner = new THREE.Group();
-    owner.position.set(.25, 0, 3.15); owner.rotation.y = Math.PI; scene.add(owner);
+    owner.position.set(1.45, 0, 3.7); owner.scale.setScalar(.68); owner.rotation.y = Math.PI; scene.add(owner);
     const ownerShirtMeshes = [], ownerSkinMeshes = [], ownerHairMeshes = [], ownerPantsMeshes = [];
     ownerPantsMeshes.push(mesh(sphereGeo, mats.pants, owner, -.14, .52, 0, .18, .52, .2));
     ownerPantsMeshes.push(mesh(sphereGeo, mats.pants, owner, .17, .52, 0, .18, .52, .2));
@@ -724,7 +724,7 @@
       abilityTime = 0; abilityCooldown = 0; currentLevel = 1; currentPark=-1; applyPark(1); elapsed = 0; elapsedUi = 0; throwTimer = .65;
       for (const item of sausages) scene.remove(item.group);
       sausages.length = 0;
-      buildObstacleLevel(1); dog.position.set(dogX,0,dogZ); owner.position.set(dogX*.7+.55,0,dogZ+3.5);
+      buildObstacleLevel(1); dog.position.set(dogX,0,dogZ); owner.position.set(dogX*.7+1.45,0,dogZ+3.7);
       scoreEl.textContent = "0"; countEl.textContent = "0"; updateDogSize(); updateHunger(); updateTimer(); updateCatchTimer(); updateAbilityUi(); updateMood("LOS GEHT’S");
       state = "playing"; overlay.classList.add("hidden"); canvas.focus({ preventScroll: true });
       updateAbilityUi();
@@ -812,8 +812,8 @@
       lastTimestamp = timestamp;
       const t = timestamp / 1000;
       owner.position.y = Math.abs(Math.sin(t * 13)) * .055;
-      owner.position.x += (dog.position.x*.72+.55-owner.position.x)*Math.min(1,dt*2.4);
-      owner.position.z=dog.position.z+3.5;
+      owner.position.x += (dog.position.x*.72+1.45-owner.position.x)*Math.min(1,dt*2.4);
+      owner.position.z=dog.position.z+3.7;
       ownerPantsMeshes.forEach((leg,i)=>leg.rotation.x=Math.sin(t*13+i*Math.PI)*.3);
       throwingArm.rotation.x += (0 - throwingArm.rotation.x) * Math.min(1, dt * 3.2);
       tailPivot.rotation.x = Math.sin(t * 5.2) * .38;
