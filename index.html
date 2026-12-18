@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a13">
+  <meta name="description" content="Ein fröhliches 3D-Spiel: Fang die fliegende Wurst und werde zum rundesten Parkhund!">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wurstfang 3D">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./app-icon-192.png">
+  <title>Wurstfang 3D — Fang die Wurst!</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101a13;
+      --panel: #18251b;
+      --panel-2: #202f23;
+      --line: #334536;
+      --ink: #f2f4e9;
+      --muted: #9baa94;
+      --lime: #d3f27a;
+      --lime-dark: #a9ce4f;
+      --orange: #ff9a54;
+      --red: #ef6c59;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(ellipse at 76% -7%, #31412a 0, transparent 33rem), var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .shell { width: min(1320px, calc(100% - 44px)); margin: 0 auto; }
+    .topbar { height: 74px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff12; }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--ink); font-size:14px; font-weight:850; letter-spacing:.12em; }
+    .brand-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:12px; color:#142015; background:var(--lime); font-size:19px; }
+    .top-actions { display:flex; gap:9px; }
+    .quiet-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:9px 14px; color:#d5ddcf; background:#ffffff0b; border:1px solid #ffffff17; border-radius:999px; cursor:pointer; font-size:13px; font-weight:700; }
+    .quiet-button:hover { background:#ffffff16; }
+    .quiet-button:focus-visible, .primary:focus-visible, .direction:focus-visible { outline:3px solid var(--lime); outline-offset:3px; }
+    .intro { padding:31px 0 22px; display:flex; align-items:end; justify-content:space-between; gap:24px; }
+    .eyebrow { margin:0 0 8px; color:var(--lime); font-size:11px; font-weight:850; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(29px, 4vw, 43px); letter-spacing:-.055em; line-height:1.04; }
+    .intro-copy { max-width:415px; margin:0 0 2px; color:var(--muted); font-size:14px; line-height:1.55; }
+    .layout { display:grid; grid-template-columns:minmax(0, 1fr) 290px; gap:17px; align-items:start; padding-bottom:28px; }
+    .game-panel, .side-panel { overflow:hidden; border:1px solid var(--line); border-radius:19px; background:var(--panel); box-shadow:0 20px 70px #00000027; }
+    .game-head { min-height:57px; display:flex; align-items:center; justify-content:space-between; gap:15px; padding:0 18px; border-bottom:1px solid #ffffff0d; }
+    .game-title { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:800; }
+    .live-dot { width:8px; height:8px; background:var(--lime); border-radius:50%; box-shadow:0 0 13px #d3f27a80; }
+    .game-meta { display:flex; align-items:center; gap:18px; color:var(--muted); font-size:12px; }
+    .game-meta strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+    .stage-wrap { position:relative; isolation:isolate; height:clamp(420px, 51vw, 590px); min-height:420px; overflow:hidden; background:#b9d1a1; }
+    #scene { display:block; width:100%; height:100%; touch-action:none; outline:none; }
+    .stage-shade { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,#0b160a30 0%,transparent 25%,transparent 75%,#1324143c 100%); }
+    .top-hud { position:absolute; z-index:2; top:14px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; }
+    .score-pill, .lives-pill { display:flex; align-items:center; gap:9px; padding:9px 12px; border:1px solid #ffffff30; border-radius:13px; color:white; background:#17251bcc; backdrop-filter:blur(8px); box-shadow:0 5px 16px #13221435; }
+    .score-pill { min-width:112px; }
+    .score-icon { font-size:18px; }
+    .score-copy { display:grid; gap:0; }
+    .score-label { color:#b9c9b2; font-size:9px; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+    .score-number { font-size:19px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; }
+    .lives-pill { gap:3px; padding:10px 11px; font-size:17px; }
+    .heart.lost { filter:grayscale(1); opacity:.35; }
+    .overlay { position:absolute; z-index:3; inset:0; display:grid; place-items:center; padding:20px; background:#0f1b1190; backdrop-filter:blur(5px); transition:opacity .25s, visibility .25s; }
+    .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    .modal { width:min(440px,100%); padding:28px 30px 25px; border:1px solid #e8f2d138; border-radius:22px; background:#17251bf2; box-shadow:0 24px 80px #0008; text-align:center; }
+    .modal-dog { font-size:43px; line-height:1.1; }
+    .modal h2 { margin:10px 0 8px; font-size:27px; letter-spacing:-.045em; }
+    .modal p { margin:0 auto 18px; max-width:355px; color:#b7c5b0; font-size:14px; line-height:1.6; }
+    .primary { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:49px; padding:0 23px; border:0; border-radius:999px; color:#182114; background:var(--lime); cursor:pointer; font-size:14px; font-weight:900; box-shadow:0 7px 22px #d3f27a20; transition:transform .16s,background .16s; }
+    .primary:hover { transform:translateY(-2px); background:#e1ff96; }
+    .modal-foot { margin-top:14px; color:#859481; font-size:11px; }
+    .touch-controls { position:absolute; z-index:2; left:14px; right:14px; bottom:14px; display:none; justify-content:space-between; pointer-events:none; }
+    .direction { width:64px; height:58px; display:grid; place-items:center; border:1px solid #ffffff55; border-radius:17px; color:white; background:#17251bcc; font-size:25px; font-weight:900; touch-action:none; user-select:none; -webkit-user-select:none; pointer-events:auto; }
+    .direction:active, .direction.pressed { color:#192414; background:var(--lime); }
+    .stage-foot { min-height:45px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 18px; color:var(--muted); font-size:11px; }
+    .keyboard-hint { display:flex; align-items:center; gap:6px; }
+    kbd { min-width:22px; padding:3px 6px; color:#dce7d4; background:#29372b; border:1px solid #435343; border-radius:5px; font:inherit; font-size:10px; text-align:center; }
+    .side-panel { padding:19px; }
+    .side-panel + .side-panel { margin-top:13px; }
+    .side-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 15px; color:#e6ebdf; font-size:13px; font-weight:850; }
+    .tag { padding:5px 8px; border-radius:999px; color:var(--lime); background:#d3f27a16; font-size:10px; font-weight:800; }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .stat { min-height:75px; padding:12px; border:1px solid #ffffff0c; border-radius:12px; background:var(--panel-2); }
+    .stat-label { color:var(--muted); font-size:10px; font-weight:750; letter-spacing:.04em; }
+    .stat-value { margin-top:7px; color:var(--ink); font-size:22px; font-weight:900; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .stat-value small { color:#adbba5; font-size:11px; font-weight:700; letter-spacing:0; }
+    .roundness { height:8px; margin-top:11px; overflow:hidden; border-radius:99px; background:#344331; }
+    .roundness-fill { width:8%; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--lime-dark),var(--orange)); transition:width .35s ease; }
+    .tip { display:flex; gap:11px; align-items:flex-start; padding:12px 0; border-top:1px solid #ffffff0d; color:#aab8a3; font-size:12px; line-height:1.55; }
+    .tip:first-of-type { border-top:0; }
+    .tip-icon { flex:0 0 auto; width:25px; height:25px; display:grid; place-items:center; border-radius:8px; color:var(--lime); background:#d3f27a12; font-size:13px; }
+    .tip strong { color:#e8eee1; }
+    .install-card { padding:15px; border:1px solid #d3f27a24; border-radius:14px; background:linear-gradient(145deg,#d3f27a12,#d3f27a04); }
+    .install-card p { margin:0 0 12px; color:#c0ccb8; font-size:12px; line-height:1.55; }
+    .install-card .primary { width:100%; min-height:42px; padding:0 12px; font-size:12px; }
+    .install-note { display:none; margin-top:10px; color:#9dac94; font-size:11px; line-height:1.5; }
+    .footnote { width:min(1320px, calc(100% - 44px)); margin:0 auto; padding:0 0 24px; color:#71806e; font-size:11px; }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns:minmax(0, 1fr) 250px; gap:12px; }
+      .side-panel { padding:15px; }
+      .stage-wrap { height:clamp(400px, 55vw, 540px); }
+      .intro-copy { max-width:330px; }
+    }
+    @media (max-width: 720px) {
+      .shell { width:calc(100% - 26px); }
+      .topbar { height:61px; }
+      .brand { font-size:12px; }
+      .brand-icon { width:32px; height:32px; }
+      .top-actions .quiet-button { width:40px; min-width:40px; padding:0; font-size:0; }
+      .top-actions .quiet-button span { font-size:17px; }
+      .intro { display:block; padding:22px 0 16px; }
+      h1 { font-size:clamp(30px,8vw,39px); }
+      .intro-copy { margin-top:9px; font-size:12px; }
+      .layout { display:flex; flex-direction:column; gap:11px; padding-bottom:18px; }
+      .game-panel { width:100%; }
+      .stage-wrap { height:clamp(350px, 112vw, 520px); min-height:350px; }
+      .side-stack { display:grid; grid-template-columns:1fr 1fr; gap:11px; width:100%; }
+      .side-panel, .side-panel + .side-panel { margin:0; }
+      .side-panel:last-child { grid-column:1 / -1; }
+      .side-panel { padding:14px; }
+      .game-head { min-height:51px; padding:0 13px; }
+      .game-meta { gap:9px; font-size:10px; }
+      .stage-foot { min-height:39px; padding:0 12px; font-size:10px; }
+      .keyboard-hint { display:none; }
+      .touch-controls { display:flex; }
+      .modal { padding:23px 20px 20px; }
+      .modal h2 { font-size:24px; }
+      .modal p { font-size:13px; }
+      .footnote { width:calc(100% - 26px); }
+    }
+    @media (max-width: 390px) {
+      .stage-wrap { height:370px; min-height:370px; }
+      .side-stack { grid-template-columns:1fr; }
+      .side-panel:last-child { grid-column:auto; }
+      .game-meta .secondary-meta { display:none; }
+    }
+    @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+      .topbar { height:48px; }
+      .intro { padding:12px 0; }
+      .intro-copy { display:none; }
+      .layout { grid-template-columns:minmax(0, 1fr) 220px; display:grid; }
+      .stage-wrap { height:calc(100svh - 160px); min-height:255px; }
+      .touch-controls { display:flex; }
+      .side-stack { display:block; width:auto; }
+      .side-panel + .side-panel { margin-top:9px; }
+      .footnote { display:none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">🐾</span> WURSTFANG <span style="color:var(--lime)">3D</span></div>
+    <div class="top-actions">
+      <button class="quiet-button" id="sound-button" type="button" aria-label="Ton einschalten" title="Ton einschalten"><span aria-hidden="true">♫</span>Ton</button>
+      <button class="quiet-button" id="fullscreen-button" type="button" aria-label="Vollbild" title="Vollbild"><span aria-hidden="true">⛶</span>Vollbild</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Das wohl wurstigste Hundespiel</p>
+        <h1>Wurst in die Luft.<br>Hund in die Legende.</h1>
+      </div>
+      <p class="intro-copy">Dein Mensch wirft. Du flitzt. Du schnappst. Fang so viele Würste wie möglich — und schau zu, wie dein treuer Vierbeiner immer knuffiger wird.</p>
+    </section>
+
+    <div class="layout">
+      <section class="game-panel" aria-label="3D-Spiel Wurstfang">
+        <div class="game-head">
+          <div class="game-title"><span class="live-dot"></span> PARKRUNDE <span style="color:#71806e;font-weight:600">/ Level <span id="level">1</span></span></div>
+          <div class="game-meta"><span>BESTZEIT <strong id="best-score">0</strong></span><span class="secondary-meta">RUNDE <strong id="elapsed">00:00</strong></span></div>
+        </div>
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="scene" aria-label="3D-Spielszene. Bewege den Hund nach links und rechts, um die Wurst zu fangen." tabindex="0"></canvas>
+          <div class="stage-shade"></div>
+          <div class="top-hud">
+            <div class="score-pill"><span class="score-icon" aria-hidden="true">🌭</span><span class="score-copy"><span class="score-label">Gefangen</span><span class="score-number" id="score">0</span></span></div>
+            <div class="lives-pill" aria-label="Leben"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+          </div>
+          <div class="touch-controls" aria-label="Touchsteuerung">
+            <button class="direction" id="left-button" type="button" aria-label="Nach links laufen">←</button>
+            <button class="direction" id="right-button" type="button" aria-label="Nach rechts laufen">→</button>
+          </div>
+          <div class="overlay" id="overlay">
+            <div class="modal">
+              <div class="modal-dog" aria-hidden="true">🐕‍🦺🌭</div>
+              <h2 id="overlay-title">Bereit, Wurstfänger?</h2>
+              <p id="overlay-copy">Dein Mensch ist schon im Wurfmodus. Fang die Wurst, weich ihr nicht aus — äh, fang sie unbedingt — und werde Runde für Runde kuscheliger.</p>
+              <button class="primary" id="start-button" type="button"><span aria-hidden="true">▶</span> Los geht’s!</button>
+              <div class="modal-foot">Drei Patzer sind erlaubt. Danach gibt’s Streicheleinheiten.</div>
+            </div>
+          </div>
+        </div>
+        <div class="stage-foot"><span>Fang die Wurst, bevor sie auf dem Rasen landet.</span><span class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd> oder <kbd>A</kbd><kbd>D</kbd> bewegen</span></div>
+      </section>
+
+      <div class="side-stack">
+        <aside class="side-panel">
+          <h2 class="side-heading">Dein Fangprofi <span class="tag" id="mood">STARTKLAR</span></h2>
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-label">Würste</div><div class="stat-value"><span id="sausage-count">0</span> <small>Stück</small></div></div>
+            <div class="stat"><div class="stat-label">Knuffigkeit</div><div class="stat-value"><span id="chonk-value">1.0</span><small>×</small></div></div>
+          </div>
+          <div class="roundness" aria-label="Knuffigkeitsanzeige"><div class="roundness-fill" id="roundness-fill"></div></div>
+          <p style="margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.45">Jeder Fang macht deinen Hund ein kleines bisschen runder. Rein wissenschaftlich natürlich.</p>
+        </aside>
+
+        <aside class="side-panel">
+          <h2 class="side-heading">So wird gespielt <span aria-hidden="true">🐾</span></h2>
+          <div class="tip"><span class="tip-icon">↔</span><span><strong>Ausweichen:</strong> Links und rechts laufen, bis die Wurst auf dich zufliegt.</span></div>
+          <div class="tip"><span class="tip-icon">⌨</span><span><strong>Am PC:</strong> Pfeiltasten oder A und D — auch WASD klappt.</span></div>
+          <div class="tip"><span class="tip-icon">☝</span><span><strong>Am Handy:</strong> Pfeile halten oder auf der Wiese wischen.</span></div>
+        </aside>
+
+        <aside class="side-panel">
+          <h2 class="side-heading">Immer dabei <span aria-hidden="true">📲</span></h2>
+          <div class="install-card">
+            <p>Installiere das Spiel als App auf deinem Handy oder PC. Es startet dann wie eine normale App und läuft auch ohne Netz.</p>
+            <button class="primary" id="install-button" type="button">⬇ App installieren</button>
+            <div class="install-note" id="install-note"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer class="footnote">Wurstfang 3D — ein kleines Spiel für große Fangfreude. Bitte echte Würste nur in Maßen. 🐶</footer>
+
+  <script type="module">
+    import * as THREE from "./vendor/three.module.js";
+
+    const canvas = document.querySelector("#scene");
+    const stage = document.querySelector("#stage-wrap");
+    const scoreEl = document.querySelector("#score");
+    const countEl = document.querySelector("#sausage-count");
+    const bestEl = document.querySelector("#best-score");
+    const chonkEl = document.querySelector("#chonk-value");
+    const roundnessFill = document.querySelector("#roundness-fill");
+    const hearts = [...document.querySelectorAll(".heart")];
+    const overlay = document.querySelector("#overlay");
+    const overlayTitle = document.querySelector("#overlay-title");
+    const overlayCopy = document.querySelector("#overlay-copy");
+    const startButton = document.querySelector("#start-button");
+    const mood = document.querySelector("#mood");
+    const installButton = document.querySelector("#install-button");
+    const installNote = document.querySelector("#install-note");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xacca91);
+    scene.fog = new THREE.Fog(0xacca91, 20, 43);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
+    camera.position.set(0, 7.5, 14.5);
+    camera.lookAt(0, 1.1, 1.05);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    scene.add(new THREE.HemisphereLight(0xe5f2d6, 0x536b41, 2.1));
+    const sun = new THREE.DirectionalLight(0xfff0d7, 3.2);
+    sun.position.set(-5, 11, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
+    sun.shadow.camera.top = 13; sun.shadow.camera.bottom = -13;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const mat = (color, roughness = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+    const mats = {
+      grass: mat(0x77a654), grassLight: mat(0x86b45e), grassDark: mat(0x60904d), path: mat(0xc5ac78),
+      fence: mat(0xe5d6aa), wood: mat(0x986c45), leaf1: mat(0x5d914c), leaf2: mat(0x7da64f),
+      coat: mat(0xe6a45e), coatLight: mat(0xf0c078), muzzle: mat(0xf5dfbd), ear: mat(0x74503d),
+      nose: mat(0x242522, 0.35), eye: mat(0x24251f, 0.35), collar: mat(0x3c7483, 0.45, { metalness: 0.1 }),
+      gold: mat(0xf3cb52, 0.45, { metalness: 0.1 }), shirt: mat(0x4a6680), pants: mat(0x3c4d53), skin: mat(0xe9b58e),
+      hair: mat(0x493a2d), sausage: mat(0xb74335, 0.45), sausageTip: mat(0xe8c878, 0.45), flowerA: mat(0xf5e7a0), flowerB: mat(0xf2a783)
+    };
+
+    function mesh(geometry, material, parent, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
+      const item = new THREE.Mesh(geometry, material);
+      item.position.set(x, y, z); item.scale.set(sx, sy, sz);
+      item.castShadow = true; item.receiveShadow = true; parent.add(item); return item;
+    }
+    const sphereGeo = new THREE.SphereGeometry(1, 18, 14);
+    const cylGeo = (radiusTop, radiusBottom, height, segments = 10) => new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments);
+    const ground = mesh(new THREE.PlaneGeometry(90, 90), mats.grass, scene, 0, -0.08, 0);
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+    const path = mesh(new THREE.PlaneGeometry(7.7, 13), mats.path, scene, 0, -0.045, 0);
+    path.rotation.x = -Math.PI / 2;
+    const laneStripe = mesh(new THREE.PlaneGeometry(0.045, 11.8), mat(0xe4d2a2, 1), scene, 0, -0.02, 0);
+    laneStripe.rotation.x = -Math.PI / 2;
+    // Grass edge patches add depth without heavy textures or network assets.
+    for (let i = 0; i < 36; i++) {
+      const x = (Math.random() - .5) * 25;
+      const z = (Math.random() - .5) * 23;
+      if (Math.abs(x) < 4.2 && Math.abs(z) < 7.2) continue;
+      const patch = mesh(new THREE.CircleGeometry(.15 + Math.random() * .28, 8), i % 2 ? mats.grassLight : mats.grassDark, scene, x, -.025, z);
+      patch.rotation.x = -Math.PI / 2; patch.receiveShadow = false; patch.castShadow = false;
+    }
+
+    function addTree(x, z, size = 1) {
+      const tree = new THREE.Group(); tree.position.set(x, 0, z); scene.add(tree);
+      mesh(cylGeo(.17, .27, 1.35, 8), mats.wood, tree, 0, .66 * size, 0, size, size, size);
+      mesh(sphereGeo, mats.leaf1, tree, 0, 1.82 * size, 0, .95 * size, 1.1 * size, .9 * size);
+      mesh(sphereGeo, mats.leaf2, tree, -.35 * size, 1.72 * size, .05, .6 * size, .68 * size, .58 * size);
+      mesh(sphereGeo, mats.leaf1, tree, .39 * size, 1.67 * size, .02, .62 * size, .7 * size, .61 * size);
+      return tree;
+    }
+    addTree(-7.3, -3.4, 1.45); addTree(7.4, -2.6, 1.55); addTree(-9, 3.4, 1.2); addTree(9, 4, 1.28);
+    // A little fence, set behind the thrower.
+    for (let i = -5; i <= 5; i++) {
+      mesh(cylGeo(.055, .07, 1.2, 7), mats.fence, scene, i * 1.1, .6, -8.15);
+      const cap = mesh(sphereGeo, mats.fence, scene, i * 1.1, 1.23, -8.15, .09, .09, .09);
+      cap.castShadow = false;
+    }
+    for (const y of [.35, .9]) {
+      const rail = mesh(new THREE.BoxGeometry(11.6, .13, .14), mats.fence, scene, 0, y, -8.15);
+      rail.castShadow = true;
+    }
+    // Flower dots keep the park lively while staying cheap to render.
+    for (let i = 0; i < 34; i++) {
+      const x = (Math.random() < .5 ? -1 : 1) * (4.4 + Math.random() * 4.5);
+      const z = -5 + Math.random() * 11;
+      mesh(sphereGeo, i % 2 ? mats.flowerA : mats.flowerB, scene, x, .13, z, .1, .1, .1).castShadow = false;
+    }
+
+    const owner = new THREE.Group();
+    owner.position.set(.9, 0, -6.05); scene.add(owner);
+    mesh(sphereGeo, mats.pants, owner, -.14, .52, 0, .18, .52, .2);
+    mesh(sphereGeo, mats.pants, owner, .17, .52, 0, .18, .52, .2);
+    mesh(sphereGeo, mat(0x332a25), owner, -.14, .12, .09, .23, .12, .32);
+    mesh(sphereGeo, mat(0x332a25), owner, .18, .12, .09, .23, .12, .32);
+    mesh(sphereGeo, mats.shirt, owner, 0, 1.38, 0, .53, .68, .32);
+    mesh(sphereGeo, mats.skin, owner, 0, 2.19, -.04, .35, .39, .34);
+    mesh(sphereGeo, mats.hair, owner, 0, 2.43, -.02, .37, .22, .35);
+    mesh(sphereGeo, mats.hair, owner, -.29, 2.24, .02, .12, .25, .22);
+    mesh(sphereGeo, mats.hair, owner, .29, 2.24, .02, .12, .25, .22);
+    // The owner faces the dog (toward +Z). The eyes and smile sit on that side.
+    mesh(sphereGeo, mats.eye, owner, -.12, 2.22, .344, .035, .043, .025);
+    mesh(sphereGeo, mats.eye, owner, .12, 2.22, .344, .035, .043, .025);
+    mesh(sphereGeo, mat(0x9a5142), owner, 0, 2.06, .352, .085, .022, .018);
+    const throwingArm = new THREE.Group(); throwingArm.position.set(-.42, 1.79, .05); owner.add(throwingArm);
+    mesh(cylGeo(.115, .085, .72, 10), mats.shirt, throwingArm, 0, -.18, .12, 1, 1, 1).rotation.x = .52;
+    mesh(sphereGeo, mats.skin, throwingArm, 0, -.49, .32, .12, .13, .12);
+    const otherArm = mesh(cylGeo(.095, .08, .68, 9), mats.shirt, owner, .51, 1.42, .02);
+    otherArm.rotation.z = -.45;
+
+    const dog = new THREE.Group(); dog.position.set(0, 0, .05); scene.add(dog);
+    const body = mesh(sphereGeo, mats.coat, dog, 0, .77, -.03, .57, .48, .82);
+    const chest = mesh(sphereGeo, mats.coatLight, dog, 0, .78, .54, .52, .5, .47);
+    const neck = mesh(sphereGeo, mats.coatLight, dog, 0, 1.08, .62, .35, .39, .36);
+    const head = new THREE.Group(); head.position.set(0, 1.39, .67); dog.add(head);
+    mesh(sphereGeo, mats.coat, head, 0, 0, 0, .43, .43, .43);
+    mesh(sphereGeo, mats.muzzle, head, 0, -.14, .3, .28, .2, .28);
+    mesh(sphereGeo, mats.nose, head, 0, -.075, .52, .12, .085, .085);
+    mesh(sphereGeo, mats.eye, head, -.22, .075, .32, .045, .052, .045);
+    mesh(sphereGeo, mats.eye, head, .22, .075, .32, .045, .052, .045);
+    const ears = [];
+    for (const sign of [-1, 1]) {
+      const ear = mesh(sphereGeo, mats.ear, head, sign * .35, .16, -.01, .16, .29, .13);
+      ear.rotation.z = sign * -.22; ears.push(ear);
+      const leg = mesh(sphereGeo, mats.coat, dog, sign * .36, .34, .42, .18, .38, .19);
+      leg.userData.paw = true;
+      mesh(sphereGeo, mats.muzzle, dog, sign * .36, .12, .49, .19, .12, .25);
+      const backLeg = mesh(sphereGeo, mats.coat, dog, sign * .4, .31, -.52, .2, .31, .23);
+      backLeg.userData.backLeg = true;
+      mesh(sphereGeo, mats.muzzle, dog, sign * .4, .12, -.46, .2, .12, .25);
+    }
+    const collar = mesh(cylGeo(.39, .39, .16, 20), mats.collar, dog, 0, 1.04, .57);
+    collar.rotation.x = Math.PI / 2;
+    mesh(sphereGeo, mats.gold, dog, 0, .94, .94, .1, .13, .055);
+    const tailPivot = new THREE.Group(); tailPivot.position.set(0, .88, -.8); dog.add(tailPivot);
+    const tail = mesh(sphereGeo, mats.coat, tailPivot, 0, .16, -.22, .13, .15, .38);
+    tail.rotation.x = -.55;
+    const legs = dog.children.filter((child) => child.userData.paw || child.userData.backLeg);
+
+    let fatness = 0;
+    function updateDogSize() {
+      const f = Math.min(fatness, 12);
+      body.scale.set(.57 + f * .048, .48 + f * .03, .82 + f * .045);
+      chest.scale.set(.52 + f * .035, .5 + f * .025, .47 + f * .02);
+      dog.scale.y = 1 + Math.min(f, 9) * .012;
+      dog.userData.catchRadius = .68 + Math.min(f, 10) * .026;
+      chonkEl.textContent = (1 + f * .08).toFixed(1);
+      roundnessFill.style.width = `${Math.min(100, 8 + f * 7.4)}%`;
+    }
+    updateDogSize();
+
+    const sausageMaterial = mats.sausage;
+    const sausages = [];
+    const sausageGeo = new THREE.SphereGeometry(.22, 16, 12);
+    const sausageTipGeo = new THREE.ConeGeometry(.11, .2, 10);
+    function makeSausage() {
+      const group = new THREE.Group();
+      const meat = mesh(sausageGeo, sausageMaterial, group, 0, 0, 0, .78, .73, 1.7);
+      const tip1 = mesh(sausageTipGeo, mats.sausageTip, group, 0, 0, -.42);
+      tip1.rotation.x = -Math.PI / 2;
+      const tip2 = mesh(sausageTipGeo, mats.sausageTip, group, 0, 0, .42);
+      tip2.rotation.x = Math.PI / 2;
+      scene.add(group);
+      return { group, meat };
+    }
+    function randomTargetX() { return THREE.MathUtils.randFloat(-3.35, 3.35); }
+    let throwTimer = 0;
+    function throwSausage() {
+      const item = makeSausage();
+      item.group.position.set(.48, 1.76, -4.65);
+      item.targetX = randomTargetX();
+      item.startX = .48;
+      item.flight = Math.max(1.05, 2.05 - Math.min(score / 180, .55));
+      item.age = 0;
+      item.group.rotation.x = Math.PI / 2;
+      sausages.push(item);
+      throwingArm.rotation.x = -.65;
+    }
+
+    const keys = new Set();
+    let touchDirection = 0;
+    let dragging = false;
+    let score = 0;
+    let lives = 3;
+    let best = Number(localStorage.getItem("wurstfang-best") || 0);
+    let state = "ready";
+    let dogX = 0;
+    let dogVelocity = 0;
+    let elapsed = 0;
+    let lastTimestamp = performance.now();
+    let elapsedUi = 0;
+    bestEl.textContent = String(best);
+
+    function directionFromInput() {
+      let direction = 0;
+      if (keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("KeyJ")) direction -= 1;
+      if (keys.has("ArrowRight") || keys.has("KeyD") || keys.has("KeyL")) direction += 1;
+      if (touchDirection) direction += touchDirection;
+      return Math.max(-1, Math.min(1, direction));
+    }
+    function updateHearts() { hearts.forEach((heart, i) => heart.classList.toggle("lost", i >= lives)); }
+    function updateMood(text) { mood.textContent = text; }
+    function updateTimer() {
+      const sec = Math.floor(elapsed);
+      document.querySelector("#elapsed").textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+      document.querySelector("#level").textContent = String(Math.floor(score / 100) + 1);
+    }
+    function startGame() {
+      score = 0; lives = 3; fatness = 0; dogX = 0; dogVelocity = 0; elapsed = 0; elapsedUi = 0; throwTimer = .4;
+      for (const item of sausages) scene.remove(item.group);
+      sausages.length = 0;
+      scoreEl.textContent = "0"; countEl.textContent = "0"; updateDogSize(); updateHearts(); updateTimer(); updateMood("LOS GEHT’S");
+      state = "playing"; overlay.classList.add("hidden"); canvas.focus({ preventScroll: true });
+    }
+    function endGame() {
+      state = "over";
+      if (score > best) { best = score; localStorage.setItem("wurstfang-best", String(best)); bestEl.textContent = String(best); }
+      updateMood("GUTE RUNDE");
+      overlayTitle.textContent = score >= best && score > 0 ? "Neuer Wurstrekord!" : "Was für ein Fangprofi!";
+      overlayCopy.textContent = `Du hast ${score} Punkte geholt und ${countEl.textContent} ${countEl.textContent === "1" ? "Wurst" : "Würste"} gefangen. Dein Hund braucht jetzt dringend ein Nickerchen.`;
+      startButton.innerHTML = "↻ Nochmal spielen";
+      overlay.classList.remove("hidden");
+    }
+    function catchSausage(item) {
+      scene.remove(item.group);
+      const index = sausages.indexOf(item); if (index >= 0) sausages.splice(index, 1);
+      score += 10; fatness += 1;
+      scoreEl.textContent = String(score); countEl.textContent = String(fatness); updateDogSize();
+      updateMood(fatness >= 7 ? "EXTRA KNUFFIG" : "GUTER FANG!");
+      dog.userData.happy = .45;
+      if (score > best) { best = score; bestEl.textContent = String(best); localStorage.setItem("wurstfang-best", String(best)); }
+    }
+    function missSausage(item) {
+      scene.remove(item.group);
+      const index = sausages.indexOf(item); if (index >= 0) sausages.splice(index, 1);
+      lives -= 1; updateHearts(); updateMood(lives === 0 ? "KURZE PAUSE" : "OOPS!");
+      dog.userData.oops = .28;
+      if (lives <= 0) endGame();
+    }
+    startButton.addEventListener("click", startGame);
+
+    window.addEventListener("keydown", (event) => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(event.code)) event.preventDefault();
+      keys.add(event.code);
+      if ((event.code === "Space" || event.code === "Enter") && state !== "playing") startGame();
+    });
+    window.addEventListener("keyup", (event) => keys.delete(event.code));
+    window.addEventListener("blur", () => { keys.clear(); touchDirection = 0; });
+
+    function hookDirectionButton(button, value) {
+      const down = (event) => { event.preventDefault(); touchDirection = value; button.classList.add("pressed"); button.setPointerCapture?.(event.pointerId); };
+      const up = () => { if (touchDirection === value) touchDirection = 0; button.classList.remove("pressed"); };
+      button.addEventListener("pointerdown", down);
+      button.addEventListener("pointerup", up);
+      button.addEventListener("pointercancel", up);
+      button.addEventListener("lostpointercapture", up);
+      button.addEventListener("contextmenu", (event) => event.preventDefault());
+    }
+    hookDirectionButton(document.querySelector("#left-button"), -1);
+    hookDirectionButton(document.querySelector("#right-button"), 1);
+
+    function steerByPointer(event) {
+      if (event.cancelable) event.preventDefault();
+      const bounds = canvas.getBoundingClientRect();
+      const normalized = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
+      dogX = THREE.MathUtils.clamp(normalized * 3.65, -3.65, 3.65);
+      dogVelocity = 0;
+    }
+    canvas.addEventListener("pointerdown", (event) => { dragging = true; canvas.setPointerCapture?.(event.pointerId); steerByPointer(event); });
+    canvas.addEventListener("pointermove", (event) => { if (dragging) steerByPointer(event); });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
+    canvas.addEventListener("pointercancel", () => { dragging = false; });
+
+    const resizeObserver = new ResizeObserver(() => {
+      const width = Math.max(1, stage.clientWidth);
+      const height = Math.max(1, stage.clientHeight);
+      camera.aspect = width / height;
+      camera.fov = width < 600 ? 47 : 42;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    });
+    resizeObserver.observe(stage);
+
+    function animate(timestamp) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(.045, (timestamp - lastTimestamp) / 1000 || 0);
+      lastTimestamp = timestamp;
+      const t = timestamp / 1000;
+      owner.position.y = Math.sin(t * 1.7) * .022;
+      throwingArm.rotation.x += (0 - throwingArm.rotation.x) * Math.min(1, dt * 3.2);
+      tailPivot.rotation.x = Math.sin(t * 5.2) * .38;
+      tailPivot.rotation.z = Math.sin(t * 3.4) * .14;
+      head.rotation.z = Math.sin(t * 1.8) * .025;
+      if (state !== "playing") {
+        dog.position.y = Math.abs(Math.sin(t * 2.4)) * .055;
+        dog.rotation.z = Math.sin(t * 1.2) * .018;
+      } else {
+        elapsed += dt;
+        elapsedUi += dt;
+        if (elapsedUi > .2) { updateTimer(); elapsedUi = 0; }
+        const direction = directionFromInput();
+        dogVelocity += direction * dt * 19;
+        dogVelocity *= Math.exp(-dt * (direction ? 1.3 : 7));
+        dogX = THREE.MathUtils.clamp(dogX + dogVelocity * dt, -3.7, 3.7);
+        dog.position.x += (dogX - dog.position.x) * Math.min(1, dt * 12);
+        dog.position.y = Math.sin(t * 11) * Math.min(.04, Math.abs(dogVelocity) * .008) + (dog.userData.happy > 0 ? Math.sin(t * 26) * .11 : 0);
+        dog.rotation.z = THREE.MathUtils.clamp(-dogVelocity * .028, -.15, .15);
+        if (dog.userData.happy > 0) dog.userData.happy -= dt;
+        if (dog.userData.oops > 0) { dog.userData.oops -= dt; dog.rotation.z = Math.sin(t * 45) * .16; }
+        for (const leg of legs) leg.rotation.x = Math.sin(t * 16) * Math.min(.35, Math.abs(dogVelocity) * .06);
+        throwTimer -= dt;
+        if (throwTimer <= 0) { throwSausage(); throwTimer = Math.max(1.25, 1.95 - score * .0035); }
+        for (const item of [...sausages]) {
+          item.age += dt;
+          const p = item.age / item.flight;
+          item.group.position.x = THREE.MathUtils.lerp(item.startX, item.targetX, Math.min(p, 1));
+          item.group.position.z = THREE.MathUtils.lerp(-4.65, .82, Math.min(p, 1));
+          item.group.position.y = 1.18 + Math.sin(Math.PI * Math.min(p, 1)) * 1.25;
+          item.group.rotation.z += dt * 2.1;
+          item.group.rotation.x = Math.PI / 2 + Math.sin(t * 9 + p * 3) * .18;
+          const nearCatch = Math.abs(item.group.position.z - .91) < .24;
+          const xClose = Math.abs(item.group.position.x - dog.position.x) < dog.userData.catchRadius + .14;
+          const yClose = Math.abs(item.group.position.y - (1.42 + dog.position.y)) < .83;
+          if (nearCatch && xClose && yClose) catchSausage(item);
+          else if (p >= 1) missSausage(item);
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    document.querySelector("#fullscreen-button").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) await stage.requestFullscreen?.();
+        else await document.exitFullscreen?.();
+      } catch { /* Fullscreen is optional on devices that do not allow it. */ }
+    });
+
+    let deferredInstallPrompt;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault(); deferredInstallPrompt = event;
+      installButton.textContent = "⬇ App installieren";
+      installNote.style.display = "none";
+    });
+    installButton.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = undefined;
+        return;
+      }
+      const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      installNote.style.display = "block";
+      installNote.textContent = isAppleMobile
+        ? "In Safari auf Teilen tippen und dann „Zum Home-Bildschirm“ wählen."
+        : "Im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.";
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.textContent = "✓ App installiert";
+      installNote.style.display = "block";
+      installNote.textContent = "Viel Spaß beim Wurstfangen!";
+    });
+
+    const soundButton = document.querySelector("#sound-button");
+    let audioContext;
+    let soundOn = false;
+    function chirp(frequency = 540, duration = .09) {
+      if (!soundOn) return;
+      try {
+        audioContext ??= new AudioContext();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine"; oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.055, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+        oscillator.connect(gain); gain.connect(audioContext.destination);
+        oscillator.start(); oscillator.stop(audioContext.currentTime + duration);
+      } catch { /* Sound is decorative and can be unavailable. */ }
+    }
+    soundButton.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundButton.setAttribute("aria-label", soundOn ? "Ton ausschalten" : "Ton einschalten");
+      soundButton.title = soundOn ? "Ton ausschalten" : "Ton einschalten";
+      soundButton.innerHTML = `<span aria-hidden="true">${soundOn ? "♫" : "♪"}</span>${soundOn ? "Ton an" : "Ton"}`;
+      if (soundOn) chirp(680, .12);
+    });
+    const catchOriginal = catchSausage;
+    catchSausage = function(item) { catchOriginal(item); chirp(760 + Math.min(fatness, 8) * 40, .12); };
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}));
+  </script>
+</body>
+</html>
