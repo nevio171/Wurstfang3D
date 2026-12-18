@@ -64,8 +64,42 @@
     .score-copy { display:grid; gap:0; }
     .score-label { color:#b9c9b2; font-size:9px; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
     .score-number { font-size:19px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; }
-    .lives-pill { gap:3px; padding:10px 11px; font-size:17px; }
-    .heart.lost { filter:grayscale(1); opacity:.35; }
+    .meters { width:min(245px,42%); display:grid; gap:7px; }
+    .meter-pill { position:relative; min-height:31px; display:flex; align-items:center; gap:7px; overflow:hidden; padding:6px 9px; border:1px solid #ffffff30; border-radius:10px; color:white; background:#17251bcc; backdrop-filter:blur(8px); font-size:10px; font-weight:800; }
+    .meter-pill strong { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums; }
+    .meter-track { position:absolute; inset:auto 0 0; height:4px; background:#ffffff20; }
+    .meter-fill { width:100%; height:100%; background:var(--lime); transition:width .12s linear,background .2s; }
+    .meter-fill.low { background:#ff8a5d; }
+    .owner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:15px 0 13px; }
+    .owner-option { min-width:0; padding:10px 8px; border:1px solid #ffffff1a; border-radius:13px; color:var(--ink); background:#ffffff08; text-align:left; cursor:pointer; transition:border .16s,background .16s,transform .16s; }
+    .owner-option:hover { transform:translateY(-2px); background:#ffffff12; }
+    .owner-option.selected { border-color:var(--lime); background:#d3f27a16; box-shadow:inset 0 0 0 1px #d3f27a42; }
+    .owner-avatar { display:block; margin-bottom:5px; font-size:23px; }
+    .owner-name { display:block; font-size:13px; font-weight:900; }
+    .owner-difficulty { display:block; margin-top:3px; color:var(--lime); font-size:9px; font-weight:850; letter-spacing:.04em; text-transform:uppercase; }
+    .owner-skill { display:block; margin-top:5px; color:#aab8a3; font-size:9px; line-height:1.35; }
+    .modal { max-height:calc(100% - 20px); overflow:auto; }
+    .owner-summary { display:flex; align-items:center; gap:8px; margin:-5px 0 13px; padding:9px 10px; border:1px solid #ffffff0c; border-radius:11px; background:var(--panel-2); }
+    .owner-summary .avatar { font-size:19px; }
+    .owner-summary strong { font-size:12px; }
+    .owner-summary small { margin-left:auto; color:var(--muted); font-size:10px; }
+    .ability-card { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:13px; padding:12px; border:1px solid #d3f27a24; border-radius:12px; background:#d3f27a0a; }
+    .ability-copy { display:grid; gap:3px; }
+    .ability-copy strong { color:#e7efdc; font-size:11px; }
+    .ability-copy span { color:var(--muted); font-size:10px; line-height:1.4; }
+    .ability-button { flex:0 0 auto; min-height:38px; padding:0 13px; border:1px solid #d3f27a62; border-radius:999px; color:#182114; background:var(--lime); cursor:pointer; font-size:11px; font-weight:900; }
+    .ability-button:disabled { color:#b8c2ae; border-color:#ffffff20; background:#ffffff12; cursor:not-allowed; }
+    .touch-controls { position:absolute; z-index:2; left:14px; right:14px; bottom:14px; display:none; align-items:flex-end; justify-content:space-between; pointer-events:none; }
+    .dpad { display:grid; grid-template-columns:repeat(3,48px); grid-template-rows:repeat(2,44px); gap:5px; pointer-events:none; }
+    .direction { width:48px; height:44px; display:grid; place-items:center; border:1px solid #ffffff55; border-radius:13px; color:white; background:#17251bcc; font-size:21px; font-weight:900; touch-action:none; user-select:none; -webkit-user-select:none; pointer-events:auto; }
+    .direction:active, .direction.pressed { color:#192414; background:var(--lime); }
+    .direction.up { grid-column:2; grid-row:1; }
+    .direction.left { grid-column:1; grid-row:2; }
+    .direction.down { grid-column:2; grid-row:2; }
+    .direction.right { grid-column:3; grid-row:2; }
+    .ability-control { min-height:43px; padding:0 12px; border:1px solid #d3f27a62; border-radius:13px; color:#192414; background:var(--lime); font-size:11px; font-weight:900; touch-action:none; pointer-events:auto; }
+    .ability-control:disabled { color:#d5ddcf; border-color:#ffffff30; background:#17251bcc; }
+    .mobile-actions { display:grid; gap:7px; justify-items:end; pointer-events:auto; }
     .overlay { position:absolute; z-index:3; inset:0; display:grid; place-items:center; padding:20px; background:#0f1b1190; backdrop-filter:blur(5px); transition:opacity .25s, visibility .25s; }
     .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
     .modal { width:min(440px,100%); padding:28px 30px 25px; border:1px solid #e8f2d138; border-radius:22px; background:#17251bf2; box-shadow:0 24px 80px #0008; text-align:center; }
@@ -75,9 +109,6 @@
     .primary { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:49px; padding:0 23px; border:0; border-radius:999px; color:#182114; background:var(--lime); cursor:pointer; font-size:14px; font-weight:900; box-shadow:0 7px 22px #d3f27a20; transition:transform .16s,background .16s; }
     .primary:hover { transform:translateY(-2px); background:#e1ff96; }
     .modal-foot { margin-top:14px; color:#859481; font-size:11px; }
-    .touch-controls { position:absolute; z-index:2; left:14px; right:14px; bottom:14px; display:none; justify-content:space-between; pointer-events:none; }
-    .direction { width:64px; height:58px; display:grid; place-items:center; border:1px solid #ffffff55; border-radius:17px; color:white; background:#17251bcc; font-size:25px; font-weight:900; touch-action:none; user-select:none; -webkit-user-select:none; pointer-events:auto; }
-    .direction:active, .direction.pressed { color:#192414; background:var(--lime); }
     .stage-foot { min-height:45px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 18px; color:var(--muted); font-size:11px; }
     .keyboard-hint { display:flex; align-items:center; gap:6px; }
     kbd { min-width:22px; padding:3px 6px; color:#dce7d4; background:#29372b; border:1px solid #435343; border-radius:5px; font:inherit; font-size:10px; text-align:center; }
@@ -129,6 +160,13 @@
       .stage-foot { min-height:39px; padding:0 12px; font-size:10px; }
       .keyboard-hint { display:none; }
       .touch-controls { display:flex; }
+      .owner-grid { gap:5px; }
+      .owner-option { padding:8px 6px; }
+      .owner-skill { font-size:8px; }
+      .dpad { grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,40px); gap:4px; }
+      .direction { width:44px; height:40px; }
+      .meters { width:min(190px,48%); gap:5px; }
+      .meter-pill { min-height:28px; padding:5px 7px; font-size:9px; }
       .modal { padding:23px 20px 20px; }
       .modal h2 { font-size:24px; }
       .modal p { font-size:13px; }
@@ -169,7 +207,7 @@
         <p class="eyebrow">Das wohl wurstigste Hundespiel</p>
         <h1>Wurst in die Luft.<br>Hund in die Legende.</h1>
       </div>
-      <p class="intro-copy">Dein Mensch wirft. Du flitzt. Du schnappst. Fang so viele Würste wie möglich — und schau zu, wie dein treuer Vierbeiner immer knuffiger wird.</p>
+      <p class="intro-copy">Wähle deinen Menschen, flitze durch den Parkour und fang jede Wurst rechtzeitig. Verpasst du den Countdown, wird dein Hund hungriger.</p>
     </section>
 
     <div class="layout">
@@ -179,45 +217,56 @@
           <div class="game-meta"><span>BESTZEIT <strong id="best-score">0</strong></span><span class="secondary-meta">RUNDE <strong id="elapsed">00:00</strong></span></div>
         </div>
         <div class="stage-wrap" id="stage-wrap">
-          <canvas id="scene" aria-label="3D-Spielszene. Bewege den Hund nach links und rechts, um die Wurst zu fangen." tabindex="0"></canvas>
+          <canvas id="scene" aria-label="3D-Parkour. Bewege den Hund frei durch den Park, springe über Hindernisse und fange die Wurst vor Ablauf des Countdowns." tabindex="0"></canvas>
           <div class="stage-shade"></div>
           <div class="top-hud">
             <div class="score-pill"><span class="score-icon" aria-hidden="true">🌭</span><span class="score-copy"><span class="score-label">Gefangen</span><span class="score-number" id="score">0</span></span></div>
-            <div class="lives-pill" aria-label="Leben"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+            <div class="meters">
+              <div class="meter-pill" aria-label="Zeit bis zum Wurstfang"><span aria-hidden="true">⏱</span><span id="timer-label">Wurst-Timer</span><strong id="catch-timer">—</strong><div class="meter-track"><div class="meter-fill" id="timer-fill"></div></div></div>
+              <div class="meter-pill" aria-label="Sättigung des Hundes"><span aria-hidden="true">🍽</span><span>Hunger</span><strong id="hunger-value">100%</strong><div class="meter-track"><div class="meter-fill" id="hunger-fill"></div></div></div>
+            </div>
           </div>
           <div class="touch-controls" aria-label="Touchsteuerung">
-            <button class="direction" id="left-button" type="button" aria-label="Nach links laufen">←</button>
-            <button class="direction" id="right-button" type="button" aria-label="Nach rechts laufen">→</button>
+            <div class="dpad" aria-label="In vier Richtungen laufen">
+              <button class="direction up" id="up-button" type="button" aria-label="Nach vorn laufen">↑</button>
+              <button class="direction left" id="left-button" type="button" aria-label="Nach links laufen">←</button>
+              <button class="direction down" id="down-button" type="button" aria-label="Nach hinten laufen">↓</button>
+              <button class="direction right" id="right-button" type="button" aria-label="Nach rechts laufen">→</button>
+            </div>
+            <div class="mobile-actions"><button class="ability-control" id="jump-touch" type="button">↟ Springen</button><button class="ability-control" id="ability-touch" type="button">✦ Fähigkeit</button></div>
           </div>
           <div class="overlay" id="overlay">
             <div class="modal">
               <div class="modal-dog" aria-hidden="true">🐕‍🦺🌭</div>
-              <h2 id="overlay-title">Bereit, Wurstfänger?</h2>
-              <p id="overlay-copy">Dein Mensch ist schon im Wurfmodus. Fang die Wurst, weich ihr nicht aus — äh, fang sie unbedingt — und werde Runde für Runde kuscheliger.</p>
-              <button class="primary" id="start-button" type="button"><span aria-hidden="true">▶</span> Los geht’s!</button>
-              <div class="modal-foot">Drei Patzer sind erlaubt. Danach gibt’s Streicheleinheiten.</div>
+              <h2 id="overlay-title">Wähle deinen Menschen</h2>
+              <p id="overlay-copy">Jede Person wirft anders und bringt eine eigene Fähigkeit mit. Fange jede Wurst, bevor ihr Timer abläuft — sonst sinkt der Hungerbalken.</p>
+              <div class="owner-grid" id="owner-grid" aria-label="Besitzer auswählen"></div>
+              <button class="primary" id="start-button" type="button"><span aria-hidden="true">▶</span> Parkour starten</button>
+              <div class="modal-foot">Verpasst du zu viele Würste, verhungert dein Hund. Spring mit Leertaste über Hürden.</div>
             </div>
           </div>
         </div>
-        <div class="stage-foot"><span>Fang die Wurst, bevor sie auf dem Rasen landet.</span><span class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd> oder <kbd>A</kbd><kbd>D</kbd> bewegen</span></div>
+        <div class="stage-foot"><span>Freie Bewegung · Wurst fangen · Hürden überspringen</span><span class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> bewegen · <kbd>Leertaste</kbd> springen · <kbd>E</kbd> Fähigkeit</span></div>
       </section>
 
       <div class="side-stack">
         <aside class="side-panel">
-          <h2 class="side-heading">Dein Fangprofi <span class="tag" id="mood">STARTKLAR</span></h2>
+          <h2 class="side-heading">Dein Fangteam <span class="tag" id="mood">STARTKLAR</span></h2>
+          <div class="owner-summary"><span class="avatar" id="owner-avatar">👩🏻</span><strong id="owner-name">Leni</strong><small id="owner-difficulty">LEICHT</small></div>
           <div class="stat-grid">
             <div class="stat"><div class="stat-label">Würste</div><div class="stat-value"><span id="sausage-count">0</span> <small>Stück</small></div></div>
             <div class="stat"><div class="stat-label">Knuffigkeit</div><div class="stat-value"><span id="chonk-value">1.0</span><small>×</small></div></div>
           </div>
           <div class="roundness" aria-label="Knuffigkeitsanzeige"><div class="roundness-fill" id="roundness-fill"></div></div>
           <p style="margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.45">Jeder Fang macht deinen Hund ein kleines bisschen runder. Rein wissenschaftlich natürlich.</p>
+          <div class="ability-card"><div class="ability-copy"><strong id="ability-name">Wurstmagnet</strong><span id="ability-description">Fähigkeit: größerer Fangradius</span></div><button class="ability-button" id="ability-button" type="button">E · Einsetzen</button></div>
         </aside>
 
         <aside class="side-panel">
           <h2 class="side-heading">So wird gespielt <span aria-hidden="true">🐾</span></h2>
-          <div class="tip"><span class="tip-icon">↔</span><span><strong>Ausweichen:</strong> Links und rechts laufen, bis die Wurst auf dich zufliegt.</span></div>
-          <div class="tip"><span class="tip-icon">⌨</span><span><strong>Am PC:</strong> Pfeiltasten oder A und D — auch WASD klappt.</span></div>
-          <div class="tip"><span class="tip-icon">☝</span><span><strong>Am Handy:</strong> Pfeile halten oder auf der Wiese wischen.</span></div>
+          <div class="tip"><span class="tip-icon">↔</span><span><strong>Parkour:</strong> Frei in vier Richtungen laufen und Hindernisse umrunden.</span></div>
+          <div class="tip"><span class="tip-icon">⌨</span><span><strong>Am PC:</strong> WASD oder Pfeile, Leertaste zum Springen, E für deine Fähigkeit.</span></div>
+          <div class="tip"><span class="tip-icon">☝</span><span><strong>Am Handy:</strong> Steuerkreuz halten, auf der Wiese ziehen, mit „Springen“ über Hürden und „Fähigkeit“ für den Spezialmove.</span></div>
         </aside>
 
         <aside class="side-panel">
@@ -251,6 +300,43 @@
     const mood = document.querySelector("#mood");
     const installButton = document.querySelector("#install-button");
     const installNote = document.querySelector("#install-note");
+    const ownerGrid = document.querySelector("#owner-grid");
+    const ownerNameEl = document.querySelector("#owner-name");
+    const ownerAvatarEl = document.querySelector("#owner-avatar");
+    const ownerDifficultyEl = document.querySelector("#owner-difficulty");
+    const abilityNameEl = document.querySelector("#ability-name");
+    const abilityDescriptionEl = document.querySelector("#ability-description");
+    const abilityButton = document.querySelector("#ability-button");
+    const abilityTouch = document.querySelector("#ability-touch");
+    const catchTimerEl = document.querySelector("#catch-timer");
+    const timerLabelEl = document.querySelector("#timer-label");
+    const timerFill = document.querySelector("#timer-fill");
+    const hungerValueEl = document.querySelector("#hunger-value");
+    const hungerFill = document.querySelector("#hunger-fill");
+
+    const ownerProfiles = [
+      { id:"leni", name:"Leni", avatar:"👩🏻‍🦰", difficulty:"Leicht", shirt:0xe67855, pants:0x3c5960, skin:0xf0c39d, hair:0x9b5938, catchBonus:.28, moveSpeed:4.7, throwSpeed:.82, abilityName:"Wurstmagnet", abilityKind:"magnet", abilityText:"Fangradius kurz verdoppelt", abilityDuration:5 },
+      { id:"ben", name:"Ben", avatar:"🧢", difficulty:"Mittel", shirt:0x507ca4, pants:0x3c4d53, skin:0xe9b58e, hair:0x493a2d, catchBonus:0, moveSpeed:5.2, throwSpeed:1, abilityName:"Zeitlupen-Pfiff", abilityKind:"slow", abilityText:"Würste fliegen kurz langsamer", abilityDuration:4 },
+      { id:"mara", name:"Mara", avatar:"👩🏽‍🦱", difficulty:"Schwer", shirt:0x8b587c, pants:0x463c55, skin:0x9d694d, hair:0x2d2521, catchBonus:-.13, moveSpeed:5.6, throwSpeed:1.28, abilityName:"Turbo-Sprint", abilityKind:"sprint", abilityText:"Kurzer Sprint mit Extraschub", abilityDuration:3.2 }
+    ];
+    let selectedOwner = ownerProfiles[0];
+    function renderOwnerOptions() {
+      ownerGrid.innerHTML = ownerProfiles.map((profile) => `<button class="owner-option${profile.id === selectedOwner.id ? " selected" : ""}" type="button" data-owner="${profile.id}" aria-pressed="${profile.id === selectedOwner.id}"><span class="owner-avatar" aria-hidden="true">${profile.avatar}</span><span class="owner-name">${profile.name}</span><span class="owner-difficulty">${profile.difficulty}</span><span class="owner-skill">${profile.abilityName}</span></button>`).join("");
+    }
+    renderOwnerOptions();
+    ownerGrid.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-owner]");
+      if (!option) return;
+      selectedOwner = ownerProfiles.find((profile) => profile.id === option.dataset.owner) || ownerProfiles[0];
+      renderOwnerOptions();
+      ownerNameEl.textContent = selectedOwner.name;
+      ownerAvatarEl.textContent = selectedOwner.avatar;
+      ownerDifficultyEl.textContent = selectedOwner.difficulty.toUpperCase();
+      abilityNameEl.textContent = selectedOwner.abilityName;
+      abilityDescriptionEl.textContent = selectedOwner.abilityText;
+      abilityButton.textContent = `E · ${selectedOwner.abilityName}`;
+      applyOwnerAppearance();
+    });
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xacca91);
@@ -284,7 +370,8 @@
       coat: mat(0xe6a45e), coatLight: mat(0xf0c078), muzzle: mat(0xf5dfbd), ear: mat(0x74503d),
       nose: mat(0x242522, 0.35), eye: mat(0x24251f, 0.35), collar: mat(0x3c7483, 0.45, { metalness: 0.1 }),
       gold: mat(0xf3cb52, 0.45, { metalness: 0.1 }), shirt: mat(0x4a6680), pants: mat(0x3c4d53), skin: mat(0xe9b58e),
-      hair: mat(0x493a2d), sausage: mat(0xb74335, 0.45), sausageTip: mat(0xe8c878, 0.45), flowerA: mat(0xf5e7a0), flowerB: mat(0xf2a783)
+      hair: mat(0x493a2d), sausage: new THREE.MeshPhysicalMaterial({ color:0x8f2f25, roughness:.25, metalness:.02, clearcoat:.72, clearcoatRoughness:.2 }),
+      sausageTip: mat(0xe7bd72, 0.32), sausageGrill: mat(0x542a22, 0.4), flowerA: mat(0xf5e7a0), flowerB: mat(0xf2a783)
     };
 
     function mesh(geometry, material, parent, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
@@ -337,24 +424,40 @@
 
     const owner = new THREE.Group();
     owner.position.set(.9, 0, -6.05); scene.add(owner);
-    mesh(sphereGeo, mats.pants, owner, -.14, .52, 0, .18, .52, .2);
-    mesh(sphereGeo, mats.pants, owner, .17, .52, 0, .18, .52, .2);
+    const ownerShirtMeshes = [], ownerSkinMeshes = [], ownerHairMeshes = [], ownerPantsMeshes = [];
+    ownerPantsMeshes.push(mesh(sphereGeo, mats.pants, owner, -.14, .52, 0, .18, .52, .2));
+    ownerPantsMeshes.push(mesh(sphereGeo, mats.pants, owner, .17, .52, 0, .18, .52, .2));
     mesh(sphereGeo, mat(0x332a25), owner, -.14, .12, .09, .23, .12, .32);
     mesh(sphereGeo, mat(0x332a25), owner, .18, .12, .09, .23, .12, .32);
-    mesh(sphereGeo, mats.shirt, owner, 0, 1.38, 0, .53, .68, .32);
-    mesh(sphereGeo, mats.skin, owner, 0, 2.19, -.04, .35, .39, .34);
-    mesh(sphereGeo, mats.hair, owner, 0, 2.43, -.02, .37, .22, .35);
-    mesh(sphereGeo, mats.hair, owner, -.29, 2.24, .02, .12, .25, .22);
-    mesh(sphereGeo, mats.hair, owner, .29, 2.24, .02, .12, .25, .22);
+    ownerShirtMeshes.push(mesh(sphereGeo, mats.shirt, owner, 0, 1.38, 0, .53, .68, .32));
+    ownerSkinMeshes.push(mesh(sphereGeo, mats.skin, owner, 0, 2.19, -.04, .35, .39, .34));
+    ownerHairMeshes.push(mesh(sphereGeo, mats.hair, owner, 0, 2.43, -.02, .37, .22, .35));
+    ownerHairMeshes.push(mesh(sphereGeo, mats.hair, owner, -.29, 2.24, .02, .12, .25, .22));
+    ownerHairMeshes.push(mesh(sphereGeo, mats.hair, owner, .29, 2.24, .02, .12, .25, .22));
     // The owner faces the dog (toward +Z). The eyes and smile sit on that side.
     mesh(sphereGeo, mats.eye, owner, -.12, 2.22, .344, .035, .043, .025);
     mesh(sphereGeo, mats.eye, owner, .12, 2.22, .344, .035, .043, .025);
     mesh(sphereGeo, mat(0x9a5142), owner, 0, 2.06, .352, .085, .022, .018);
     const throwingArm = new THREE.Group(); throwingArm.position.set(-.42, 1.79, .05); owner.add(throwingArm);
-    mesh(cylGeo(.115, .085, .72, 10), mats.shirt, throwingArm, 0, -.18, .12, 1, 1, 1).rotation.x = .52;
-    mesh(sphereGeo, mats.skin, throwingArm, 0, -.49, .32, .12, .13, .12);
+    ownerShirtMeshes.push(mesh(cylGeo(.115, .085, .72, 10), mats.shirt, throwingArm, 0, -.18, .12, 1, 1, 1));
+    ownerShirtMeshes[ownerShirtMeshes.length - 1].rotation.x = .52;
+    ownerSkinMeshes.push(mesh(sphereGeo, mats.skin, throwingArm, 0, -.49, .32, .12, .13, .12));
     const otherArm = mesh(cylGeo(.095, .08, .68, 9), mats.shirt, owner, .51, 1.42, .02);
+    ownerShirtMeshes.push(otherArm);
     otherArm.rotation.z = -.45;
+    function applyOwnerAppearance() {
+      mats.shirt.color.setHex(selectedOwner.shirt);
+      mats.pants.color.setHex(selectedOwner.pants);
+      mats.skin.color.setHex(selectedOwner.skin);
+      mats.hair.color.setHex(selectedOwner.hair);
+      ownerNameEl.textContent = selectedOwner.name;
+      ownerAvatarEl.textContent = selectedOwner.avatar;
+      ownerDifficultyEl.textContent = selectedOwner.difficulty.toUpperCase();
+      abilityNameEl.textContent = selectedOwner.abilityName;
+      abilityDescriptionEl.textContent = selectedOwner.abilityText;
+      abilityButton.textContent = `E · ${selectedOwner.abilityName}`;
+    }
+    applyOwnerAppearance();
 
     const dog = new THREE.Group(); dog.position.set(0, 0, .05); scene.add(dog);
     const body = mesh(sphereGeo, mats.coat, dog, 0, .77, -.03, .57, .48, .82);
@@ -392,22 +495,74 @@
       chest.scale.set(.52 + f * .035, .5 + f * .025, .47 + f * .02);
       dog.scale.y = 1 + Math.min(f, 9) * .012;
       dog.userData.catchRadius = .68 + Math.min(f, 10) * .026;
+      dog.userData.collisionRadius = .42 + Math.min(f, 10) * .014;
       chonkEl.textContent = (1 + f * .08).toFixed(1);
       roundnessFill.style.width = `${Math.min(100, 8 + f * 7.4)}%`;
     }
     updateDogSize();
 
-    const sausageMaterial = mats.sausage;
     const sausages = [];
-    const sausageGeo = new THREE.SphereGeometry(.22, 16, 12);
-    const sausageTipGeo = new THREE.ConeGeometry(.11, .2, 10);
+    const sausageGeo = new THREE.CapsuleGeometry(.16, .48, 7, 16);
+    const sausageRingGeo = new THREE.TorusGeometry(.145, .012, 8, 18);
+    const sausageGrillGeo = new THREE.BoxGeometry(.055, .016, .2);
+    const obstacleGroup = new THREE.Group(); scene.add(obstacleGroup);
+    const obstacleMaterials = {
+      orange: mat(0xe27d42, .62), white: mat(0xf4ead8, .68), blue: mat(0x547b89, .7), wood: mat(0x9a6b45, .8), dark: mat(0x554638, .8)
+    };
+    const obstacleGeometries = {
+      cone: cylGeo(.035, .3, .76, 12), post: cylGeo(.055, .075, .78, 8), rail: new THREE.BoxGeometry(.96, .13, .14),
+      crate: new THREE.BoxGeometry(.78, .68, .68), crateStripe: new THREE.BoxGeometry(.82, .09, .72), coneStripe: new THREE.CylinderGeometry(.13,.21,.08,12)
+    };
+    let obstacles = [];
+    const obstacleLayouts = {
+      2:[[-2.8,-1.7,"cone"],[2.25,1.8,"hurdle"]],
+      3:[[-2.55,-1.5,"hurdle"],[2.5,-2.1,"crate"],[.65,3.15,"cone"],[-3.1,2.3,"cone"]],
+      4:[[-3,-2,"crate"],[-1.4,1.9,"hurdle"],[2.6,-1.4,"cone"],[1.6,3,"hurdle"],[-3.3,3,"cone"]],
+      5:[[-2.9,-2.25,"hurdle"],[-.8,-.25,"crate"],[2.6,-2,"cone"],[2.8,1.4,"hurdle"],[-2.8,2.6,"crate"],[.2,3.35,"cone"]]
+    };
+    function addObstaclePart(geometry, material, group, x, y, z) {
+      const part = new THREE.Mesh(geometry, material);
+      part.position.set(x,y,z); part.castShadow = true; part.receiveShadow = true; group.add(part); return part;
+    }
+    function buildObstacleLevel(level) {
+      obstacleGroup.clear(); obstacles = [];
+      if (level <= 1) return;
+      const layout = [...(obstacleLayouts[Math.min(level, 5)] || obstacleLayouts[5])];
+      if (level > 5) {
+        const extraSpots = [[-1.55,.1,"cone"],[1.45,-.35,"hurdle"],[.15,2.9,"crate"],[-.8,-2.85,"hurdle"],[3.3,.15,"cone"],[.2,1.25,"crate"]];
+        layout.push(...extraSpots.slice(0,Math.min(extraSpots.length,level-5)));
+      }
+      for (const [x,z,type] of layout) {
+        const group = new THREE.Group(); group.position.set(x,0,z); obstacleGroup.add(group);
+        if (type === "cone") {
+          addObstaclePart(obstacleGeometries.cone, obstacleMaterials.orange, group, 0, .39, 0);
+          addObstaclePart(obstacleGeometries.coneStripe, obstacleMaterials.white, group, 0, .3, 0);
+          obstacles.push({x,z,radius:.4,height:.78,type});
+        } else if (type === "hurdle") {
+          addObstaclePart(obstacleGeometries.post, obstacleMaterials.blue, group, -.4, .39, 0);
+          addObstaclePart(obstacleGeometries.post, obstacleMaterials.blue, group, .4, .39, 0);
+          addObstaclePart(obstacleGeometries.rail, obstacleMaterials.orange, group, 0, .62, 0);
+          obstacles.push({x,z,radius:.58,height:.76,type});
+        } else {
+          addObstaclePart(obstacleGeometries.crate, obstacleMaterials.wood, group, 0, .34, 0);
+          addObstaclePart(obstacleGeometries.crateStripe, obstacleMaterials.dark, group, 0, .35, 0);
+          obstacles.push({x,z,radius:.56,height:.68,type});
+        }
+      }
+    }
     function makeSausage() {
       const group = new THREE.Group();
-      const meat = mesh(sausageGeo, sausageMaterial, group, 0, 0, 0, .78, .73, 1.7);
-      const tip1 = mesh(sausageTipGeo, mats.sausageTip, group, 0, 0, -.42);
-      tip1.rotation.x = -Math.PI / 2;
-      const tip2 = mesh(sausageTipGeo, mats.sausageTip, group, 0, 0, .42);
-      tip2.rotation.x = Math.PI / 2;
+      const meat = mesh(sausageGeo, mats.sausage, group);
+      meat.rotation.z = Math.PI / 2;
+      for (const x of [-.31,.31]) {
+        const tie = mesh(sausageRingGeo, mats.sausageTip, group, x, 0, 0);
+        tie.rotation.y = Math.PI / 2;
+        mesh(sphereGeo, mats.sausageTip, group, x * 1.43, 0, 0, .055, .045, .045);
+      }
+      for (const x of [-.22,-.1,.03,.16,.25]) {
+        const mark = mesh(sausageGrillGeo, mats.sausageGrill, group, x, .135, 0);
+        mark.rotation.x = (x * 3) % .18;
+      }
       scene.add(group);
       return { group, meat };
     }
@@ -418,62 +573,128 @@
       item.group.position.set(.48, 1.76, -4.65);
       item.targetX = randomTargetX();
       item.startX = .48;
-      item.flight = Math.max(1.05, 2.05 - Math.min(score / 180, .55));
+      item.flight = THREE.MathUtils.clamp(2.3 / (selectedOwner.throwSpeed * (1 + (currentLevel - 1) * .1)), .88, 2.5);
+      item.startZ = -4.65; item.endZ = 3.7;
       item.age = 0;
-      item.group.rotation.x = Math.PI / 2;
       sausages.push(item);
       throwingArm.rotation.x = -.65;
     }
 
     const keys = new Set();
-    let touchDirection = 0;
+    const touchKeys = new Set();
     let dragging = false;
     let score = 0;
-    let lives = 3;
+    let hunger = 100;
     let best = Number(localStorage.getItem("wurstfang-best") || 0);
     let state = "ready";
     let dogX = 0;
-    let dogVelocity = 0;
+    let dogZ = .05;
+    let dogVelocityX = 0;
+    let dogVelocityZ = 0;
+    let dogJumpHeight = 0;
+    let dogJumpVelocity = 0;
+    let abilityTime = 0;
+    let abilityCooldown = 0;
+    let currentLevel = 1;
     let elapsed = 0;
     let lastTimestamp = performance.now();
-    let elapsedUi = 0;
+    let elapsedUi = 0, meterUi = 0;
     bestEl.textContent = String(best);
 
     function directionFromInput() {
-      let direction = 0;
-      if (keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("KeyJ")) direction -= 1;
-      if (keys.has("ArrowRight") || keys.has("KeyD") || keys.has("KeyL")) direction += 1;
-      if (touchDirection) direction += touchDirection;
-      return Math.max(-1, Math.min(1, direction));
+      const pressed = (code) => keys.has(code) || touchKeys.has(code);
+      let x = 0, z = 0;
+      if (pressed("ArrowLeft") || pressed("KeyA")) x -= 1;
+      if (pressed("ArrowRight") || pressed("KeyD")) x += 1;
+      if (pressed("ArrowUp") || pressed("KeyW")) z -= 1;
+      if (pressed("ArrowDown") || pressed("KeyS")) z += 1;
+      const length = Math.hypot(x,z) || 1;
+      return { x:x/length, z:z/length };
     }
-    function updateHearts() { hearts.forEach((heart, i) => heart.classList.toggle("lost", i >= lives)); }
     function updateMood(text) { mood.textContent = text; }
+    function updateHunger() {
+      hungerValueEl.textContent = `${Math.ceil(hunger)}%`;
+      hungerFill.style.width = `${hunger}%`;
+      hungerFill.classList.toggle("low", hunger <= 35);
+      hungerValueEl.style.color = hunger <= 35 ? "#ff9a72" : "";
+    }
+    function updateCatchTimer() {
+      const item = sausages[0];
+      if (item && state === "playing") {
+        const remaining = Math.max(0, item.flight - item.age);
+        catchTimerEl.textContent = `${remaining.toFixed(1)}s`;
+        timerLabelEl.textContent = "Wurst-Timer";
+        timerFill.style.width = `${Math.max(0, remaining / item.flight * 100)}%`;
+        timerFill.classList.toggle("low", remaining < .65);
+      } else if (state === "playing") {
+        catchTimerEl.textContent = `${Math.max(0, throwTimer).toFixed(1)}s`;
+        timerLabelEl.textContent = "Nächster Wurf";
+        timerFill.style.width = `${Math.max(0, (1 - throwTimer / 1.8) * 100)}%`;
+        timerFill.classList.remove("low");
+      } else {
+        catchTimerEl.textContent = "—";
+        timerLabelEl.textContent = "Wurst-Timer";
+        timerFill.style.width = "100%";
+        timerFill.classList.remove("low");
+      }
+    }
+    function updateAbilityUi() {
+      const text = abilityCooldown > 0 ? `${selectedOwner.abilityName} · ${abilityCooldown.toFixed(1)}s` : `E · ${selectedOwner.abilityName}`;
+      abilityButton.textContent = text;
+      abilityTouch.textContent = abilityCooldown > 0 ? `✦ ${abilityCooldown.toFixed(1)}s` : "✦ Fähigkeit";
+      abilityButton.disabled = abilityCooldown > 0 || state !== "playing";
+      abilityTouch.disabled = abilityCooldown > 0 || state !== "playing";
+    }
+    function useAbility() {
+      if (state !== "playing" || abilityCooldown > 0) return;
+      abilityTime = selectedOwner.abilityDuration;
+      abilityCooldown = selectedOwner.abilityKind === "magnet" ? 13 : selectedOwner.abilityKind === "slow" ? 12 : 10;
+      updateAbilityUi(); updateMood(selectedOwner.abilityName.toUpperCase());
+    }
+    function jump() {
+      if (state === "playing" && dogJumpHeight <= .01) dogJumpVelocity = 5.2;
+    }
+    abilityButton.addEventListener("click", useAbility);
+    abilityTouch.addEventListener("click", useAbility);
+    document.querySelector("#jump-touch").addEventListener("pointerdown", (event) => { event.preventDefault(); jump(); });
+    updateAbilityUi();
     function updateTimer() {
       const sec = Math.floor(elapsed);
       document.querySelector("#elapsed").textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-      document.querySelector("#level").textContent = String(Math.floor(score / 100) + 1);
+      const nextLevel = Math.floor(score / 50) + 1;
+      if (nextLevel !== currentLevel) {
+        currentLevel = nextLevel;
+        buildObstacleLevel(currentLevel);
+        updateMood(`LEVEL ${currentLevel}`);
+      }
+      document.querySelector("#level").textContent = String(currentLevel);
     }
     function startGame() {
-      score = 0; lives = 3; fatness = 0; dogX = 0; dogVelocity = 0; elapsed = 0; elapsedUi = 0; throwTimer = .4;
+      score = 0; hunger = 100; fatness = 0; dogX = 0; dogZ = .05; dogVelocityX = 0; dogVelocityZ = 0; dogJumpHeight = 0; dogJumpVelocity = 0;
+      abilityTime = 0; abilityCooldown = 0; currentLevel = 1; elapsed = 0; elapsedUi = 0; throwTimer = .65;
       for (const item of sausages) scene.remove(item.group);
       sausages.length = 0;
-      scoreEl.textContent = "0"; countEl.textContent = "0"; updateDogSize(); updateHearts(); updateTimer(); updateMood("LOS GEHT’S");
+      buildObstacleLevel(1); dog.position.set(dogX,0,dogZ);
+      scoreEl.textContent = "0"; countEl.textContent = "0"; updateDogSize(); updateHunger(); updateTimer(); updateCatchTimer(); updateAbilityUi(); updateMood("LOS GEHT’S");
       state = "playing"; overlay.classList.add("hidden"); canvas.focus({ preventScroll: true });
+      updateAbilityUi();
     }
     function endGame() {
       state = "over";
       if (score > best) { best = score; localStorage.setItem("wurstfang-best", String(best)); bestEl.textContent = String(best); }
-      updateMood("GUTE RUNDE");
-      overlayTitle.textContent = score >= best && score > 0 ? "Neuer Wurstrekord!" : "Was für ein Fangprofi!";
-      overlayCopy.textContent = `Du hast ${score} Punkte geholt und ${countEl.textContent} ${countEl.textContent === "1" ? "Wurst" : "Würste"} gefangen. Dein Hund braucht jetzt dringend ein Nickerchen.`;
-      startButton.innerHTML = "↻ Nochmal spielen";
+      updateMood("HUNGRIG!");
+      overlayTitle.textContent = score === 0 ? "Der Hunger war schneller!" : (score >= best ? "Neuer Wurstrekord!" : "Parkour beendet!");
+      overlayCopy.textContent = `Du hast ${score} Punkte geholt und ${countEl.textContent} ${countEl.textContent === "1" ? "Wurst" : "Würste"} gefangen. Der Hungerbalken ist leer — dein Hund braucht einen Neustart.`;
+      startButton.innerHTML = "↻ Parkour nochmal";
       overlay.classList.remove("hidden");
+      updateAbilityUi(); updateCatchTimer();
     }
     function catchSausage(item) {
       scene.remove(item.group);
       const index = sausages.indexOf(item); if (index >= 0) sausages.splice(index, 1);
       score += 10; fatness += 1;
       scoreEl.textContent = String(score); countEl.textContent = String(fatness); updateDogSize();
+      hunger = Math.min(100, hunger + 5); updateHunger();
       updateMood(fatness >= 7 ? "EXTRA KNUFFIG" : "GUTER FANG!");
       dog.userData.happy = .45;
       if (score > best) { best = score; bestEl.textContent = String(best); localStorage.setItem("wurstfang-best", String(best)); }
@@ -481,38 +702,44 @@
     function missSausage(item) {
       scene.remove(item.group);
       const index = sausages.indexOf(item); if (index >= 0) sausages.splice(index, 1);
-      lives -= 1; updateHearts(); updateMood(lives === 0 ? "KURZE PAUSE" : "OOPS!");
+      hunger = Math.max(0, hunger - 36); updateHunger(); updateMood(hunger === 0 ? "HUNGER!" : "HUNGRIG!");
       dog.userData.oops = .28;
-      if (lives <= 0) endGame();
+      if (hunger <= 0) endGame();
     }
     startButton.addEventListener("click", startGame);
 
     window.addEventListener("keydown", (event) => {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(event.code)) event.preventDefault();
       keys.add(event.code);
+      if (event.code === "Space" && state === "playing") jump();
+      if (event.code === "KeyE") useAbility();
       if ((event.code === "Space" || event.code === "Enter") && state !== "playing") startGame();
     });
     window.addEventListener("keyup", (event) => keys.delete(event.code));
-    window.addEventListener("blur", () => { keys.clear(); touchDirection = 0; });
+    window.addEventListener("blur", () => { keys.clear(); touchKeys.clear(); });
 
-    function hookDirectionButton(button, value) {
-      const down = (event) => { event.preventDefault(); touchDirection = value; button.classList.add("pressed"); button.setPointerCapture?.(event.pointerId); };
-      const up = () => { if (touchDirection === value) touchDirection = 0; button.classList.remove("pressed"); };
+    function hookDirectionButton(button, key) {
+      const down = (event) => { event.preventDefault(); touchKeys.add(key); button.classList.add("pressed"); button.setPointerCapture?.(event.pointerId); };
+      const up = () => { touchKeys.delete(key); button.classList.remove("pressed"); };
       button.addEventListener("pointerdown", down);
       button.addEventListener("pointerup", up);
       button.addEventListener("pointercancel", up);
       button.addEventListener("lostpointercapture", up);
       button.addEventListener("contextmenu", (event) => event.preventDefault());
     }
-    hookDirectionButton(document.querySelector("#left-button"), -1);
-    hookDirectionButton(document.querySelector("#right-button"), 1);
+    hookDirectionButton(document.querySelector("#up-button"), "KeyW");
+    hookDirectionButton(document.querySelector("#left-button"), "KeyA");
+    hookDirectionButton(document.querySelector("#down-button"), "KeyS");
+    hookDirectionButton(document.querySelector("#right-button"), "KeyD");
 
     function steerByPointer(event) {
       if (event.cancelable) event.preventDefault();
       const bounds = canvas.getBoundingClientRect();
-      const normalized = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
-      dogX = THREE.MathUtils.clamp(normalized * 3.65, -3.65, 3.65);
-      dogVelocity = 0;
+      const normalizedX = ((event.clientX - bounds.left) / bounds.width - .5) * 2;
+      const normalizedY = ((event.clientY - bounds.top) / bounds.height - .5) * 2;
+      dogX = THREE.MathUtils.clamp(normalizedX * 3.65, -3.65, 3.65);
+      dogZ = THREE.MathUtils.clamp(normalizedY * 3.35 + .35, -3.1, 3.8);
+      dogVelocityX = 0; dogVelocityZ = 0;
     }
     canvas.addEventListener("pointerdown", (event) => { dragging = true; canvas.setPointerCapture?.(event.pointerId); steerByPointer(event); });
     canvas.addEventListener("pointermove", (event) => { if (dragging) steerByPointer(event); });
@@ -544,32 +771,65 @@
         dog.rotation.z = Math.sin(t * 1.2) * .018;
       } else {
         elapsed += dt;
-        elapsedUi += dt;
+        elapsedUi += dt; meterUi += dt;
         if (elapsedUi > .2) { updateTimer(); elapsedUi = 0; }
+        if (meterUi > .08) { updateCatchTimer(); updateAbilityUi(); meterUi = 0; }
+        if (abilityTime > 0) abilityTime = Math.max(0, abilityTime - dt);
+        if (abilityCooldown > 0) abilityCooldown = Math.max(0, abilityCooldown - dt);
         const direction = directionFromInput();
-        dogVelocity += direction * dt * 19;
-        dogVelocity *= Math.exp(-dt * (direction ? 1.3 : 7));
-        dogX = THREE.MathUtils.clamp(dogX + dogVelocity * dt, -3.7, 3.7);
+        const inputAmount = Math.hypot(direction.x,direction.z);
+        dogVelocityX += direction.x * dt * 17;
+        dogVelocityZ += direction.z * dt * 17;
+        const drag = Math.exp(-dt * (inputAmount ? 1.65 : 7));
+        dogVelocityX *= drag; dogVelocityZ *= drag;
+        const sprintMultiplier = selectedOwner.abilityKind === "sprint" && abilityTime > 0 ? 2.25 : 1;
+        const maxSpeed = selectedOwner.moveSpeed * sprintMultiplier;
+        const speed = Math.hypot(dogVelocityX,dogVelocityZ);
+        if (speed > maxSpeed) { dogVelocityX *= maxSpeed / speed; dogVelocityZ *= maxSpeed / speed; }
+        let nextX = THREE.MathUtils.clamp(dogX + dogVelocityX * dt, -3.7, 3.7);
+        let nextZ = THREE.MathUtils.clamp(dogZ + dogVelocityZ * dt, -3.1, 3.8);
+        for (const obstacle of obstacles) {
+          const dx = nextX - obstacle.x, dz = nextZ - obstacle.z;
+          if (Math.hypot(dx,dz) < obstacle.radius + dog.userData.collisionRadius && dogJumpHeight < obstacle.height) {
+            if (Math.abs(dx) > Math.abs(dz)) { nextX = dogX; dogVelocityX = 0; }
+            else { nextZ = dogZ; dogVelocityZ = 0; }
+            dog.userData.bump = .18;
+          }
+        }
+        dogX = nextX; dogZ = nextZ;
         dog.position.x += (dogX - dog.position.x) * Math.min(1, dt * 12);
-        dog.position.y = Math.sin(t * 11) * Math.min(.04, Math.abs(dogVelocity) * .008) + (dog.userData.happy > 0 ? Math.sin(t * 26) * .11 : 0);
-        dog.rotation.z = THREE.MathUtils.clamp(-dogVelocity * .028, -.15, .15);
+        dog.position.z += (dogZ - dog.position.z) * Math.min(1, dt * 12);
+        if (dogJumpVelocity || dogJumpHeight) {
+          dogJumpHeight = Math.max(0, dogJumpHeight + dogJumpVelocity * dt);
+          dogJumpVelocity -= 13.5 * dt;
+          if (dogJumpHeight === 0) dogJumpVelocity = 0;
+        }
+        dog.position.y = dogJumpHeight + Math.sin(t * 11) * Math.min(.04, speed * .008) + (dog.userData.happy > 0 ? Math.sin(t * 26) * .11 : 0);
+        if (speed > .12) dog.rotation.y = Math.atan2(dogVelocityX, dogVelocityZ);
+        dog.rotation.z = THREE.MathUtils.clamp(-dogVelocityX * .025, -.15, .15);
         if (dog.userData.happy > 0) dog.userData.happy -= dt;
         if (dog.userData.oops > 0) { dog.userData.oops -= dt; dog.rotation.z = Math.sin(t * 45) * .16; }
-        for (const leg of legs) leg.rotation.x = Math.sin(t * 16) * Math.min(.35, Math.abs(dogVelocity) * .06);
-        throwTimer -= dt;
-        if (throwTimer <= 0) { throwSausage(); throwTimer = Math.max(1.25, 1.95 - score * .0035); }
+        if (dog.userData.bump > 0) { dog.userData.bump -= dt; dog.rotation.z = Math.sin(t * 42) * .11; }
+        for (const leg of legs) leg.rotation.x = Math.sin(t * 16) * Math.min(.38, speed * .07);
+        if (sausages.length === 0) {
+          throwTimer -= dt;
+          if (throwTimer <= 0) { throwSausage(); throwTimer = Math.max(.45, 1.25 - (currentLevel - 1) * .09); }
+        }
         for (const item of [...sausages]) {
-          item.age += dt;
+          const slowFactor = selectedOwner.abilityKind === "slow" && abilityTime > 0 ? .43 : 1;
+          item.age += dt * slowFactor;
           const p = item.age / item.flight;
           item.group.position.x = THREE.MathUtils.lerp(item.startX, item.targetX, Math.min(p, 1));
-          item.group.position.z = THREE.MathUtils.lerp(-4.65, .82, Math.min(p, 1));
+          item.group.position.z = THREE.MathUtils.lerp(item.startZ, item.endZ, Math.min(p, 1));
           item.group.position.y = 1.18 + Math.sin(Math.PI * Math.min(p, 1)) * 1.25;
-          item.group.rotation.z += dt * 2.1;
-          item.group.rotation.x = Math.PI / 2 + Math.sin(t * 9 + p * 3) * .18;
-          const nearCatch = Math.abs(item.group.position.z - .91) < .24;
-          const xClose = Math.abs(item.group.position.x - dog.position.x) < dog.userData.catchRadius + .14;
-          const yClose = Math.abs(item.group.position.y - (1.42 + dog.position.y)) < .83;
-          if (nearCatch && xClose && yClose) catchSausage(item);
+          item.group.rotation.y = Math.sin(t * 8 + p * 5) * .18;
+          item.group.rotation.z = Math.sin(t * 7 + p * 4) * .12;
+          const dx = item.group.position.x - dog.position.x;
+          const dz = item.group.position.z - dog.position.z;
+          const catchBonus = selectedOwner.catchBonus + (selectedOwner.abilityKind === "magnet" && abilityTime > 0 ? .62 : 0);
+          const horizontalClose = Math.hypot(dx,dz) < Math.max(.38, dog.userData.catchRadius + catchBonus);
+          const verticalClose = Math.abs(item.group.position.y - (1.42 + dog.position.y)) < .88;
+          if (horizontalClose && verticalClose) catchSausage(item);
           else if (p >= 1) missSausage(item);
         }
       }
