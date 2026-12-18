@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./icon.svg",
   "./app-icon-192.png",
   "./app-icon-512.png",
+  "./vendor/three.core.js",
   "./vendor/three.module.js"
 ];
 
