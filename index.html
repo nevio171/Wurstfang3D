@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101a13">
-  <meta name="description" content="Ein fröhliches 3D-Spiel: Fang die fliegende Wurst und werde zum rundesten Parkhund!">
+  <meta name="description" content="Ein endloser Third-Person-Parkour für Hunde. Wähle deine Rasse und laufe durch immer schwierigere Parks, um Würste zu fangen.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Wurstfang 3D">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./app-icon-192.png">
-  <title>Wurstfang 3D — Fang die Wurst!</title>
+  <title>Wurstfang 3D — Hundepark-Parkour</title>
   <style>
     :root {
       color-scheme: dark;
@@ -54,7 +54,7 @@
     .live-dot { width:8px; height:8px; background:var(--lime); border-radius:50%; box-shadow:0 0 13px #d3f27a80; }
     .game-meta { display:flex; align-items:center; gap:18px; color:var(--muted); font-size:12px; }
     .game-meta strong { color:var(--ink); font-variant-numeric:tabular-nums; }
-    .stage-wrap { position:relative; isolation:isolate; height:clamp(420px, 51vw, 590px); min-height:420px; overflow:hidden; background:#b9d1a1; }
+    .stage-wrap { position:relative; isolation:isolate; height:clamp(440px, 54vw, 630px); min-height:440px; overflow:hidden; background:#b9d1a1; }
     #scene { display:block; width:100%; height:100%; touch-action:none; outline:none; }
     .stage-shade { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(180deg,#0b160a30 0%,transparent 25%,transparent 75%,#1324143c 100%); }
     .top-hud { position:absolute; z-index:2; top:14px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; }
@@ -70,7 +70,8 @@
     .meter-track { position:absolute; inset:auto 0 0; height:4px; background:#ffffff20; }
     .meter-fill { width:100%; height:100%; background:var(--lime); transition:width .12s linear,background .2s; }
     .meter-fill.low { background:#ff8a5d; }
-    .owner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:15px 0 13px; }
+    .selection-label { margin:13px 0 6px; color:#b6c4ac; font-size:10px; font-weight:850; letter-spacing:.12em; text-align:left; text-transform:uppercase; }
+    .owner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:7px 0 10px; }
     .owner-option { min-width:0; padding:10px 8px; border:1px solid #ffffff1a; border-radius:13px; color:var(--ink); background:#ffffff08; text-align:left; cursor:pointer; transition:border .16s,background .16s,transform .16s; }
     .owner-option:hover { transform:translateY(-2px); background:#ffffff12; }
     .owner-option.selected { border-color:var(--lime); background:#d3f27a16; box-shadow:inset 0 0 0 1px #d3f27a42; }
@@ -78,6 +79,15 @@
     .owner-name { display:block; font-size:13px; font-weight:900; }
     .owner-difficulty { display:block; margin-top:3px; color:var(--lime); font-size:9px; font-weight:850; letter-spacing:.04em; text-transform:uppercase; }
     .owner-skill { display:block; margin-top:5px; color:#aab8a3; font-size:9px; line-height:1.35; }
+    .dog-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:6px 0 9px; }
+    .dog-option { min-width:0; padding:7px 3px; border:1px solid #ffffff1a; border-radius:11px; color:var(--ink); background:#ffffff08; cursor:pointer; }
+    .dog-option.selected { border-color:var(--lime); background:#d3f27a16; }
+    .dog-option span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .dog-emoji { font-size:20px; }
+    .dog-label { margin-top:3px; font-size:8px; font-weight:850; }
+    .difficulty-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:6px 0 14px; }
+    .difficulty-option { min-height:34px; padding:5px; border:1px solid #ffffff1a; border-radius:10px; color:#ccd7c5; background:#ffffff08; font-size:10px; font-weight:800; cursor:pointer; }
+    .difficulty-option.selected { border-color:var(--orange); color:#ffe2cc; background:#ff9a5418; }
     .modal { max-height:calc(100% - 20px); overflow:auto; }
     .owner-summary { display:flex; align-items:center; gap:8px; margin:-5px 0 13px; padding:9px 10px; border:1px solid #ffffff0c; border-radius:11px; background:var(--panel-2); }
     .owner-summary .avatar { font-size:19px; }
@@ -135,7 +145,7 @@
     @media (max-width: 960px) {
       .layout { grid-template-columns:minmax(0, 1fr) 250px; gap:12px; }
       .side-panel { padding:15px; }
-      .stage-wrap { height:clamp(400px, 55vw, 540px); }
+      .stage-wrap { height:clamp(400px, 58vw, 560px); }
       .intro-copy { max-width:330px; }
     }
     @media (max-width: 720px) {
@@ -150,7 +160,7 @@
       .intro-copy { margin-top:9px; font-size:12px; }
       .layout { display:flex; flex-direction:column; gap:11px; padding-bottom:18px; }
       .game-panel { width:100%; }
-      .stage-wrap { height:clamp(350px, 112vw, 520px); min-height:350px; }
+      .stage-wrap { height:clamp(390px, 122vw, 560px); min-height:390px; }
       .side-stack { display:grid; grid-template-columns:1fr 1fr; gap:11px; width:100%; }
       .side-panel, .side-panel + .side-panel { margin:0; }
       .side-panel:last-child { grid-column:1 / -1; }
@@ -163,6 +173,10 @@
       .owner-grid { gap:5px; }
       .owner-option { padding:8px 6px; }
       .owner-skill { font-size:8px; }
+      .dog-grid { gap:4px; }
+      .dog-option { padding:6px 2px; }
+      .dog-emoji { font-size:18px; }
+      .dog-label { font-size:7px; }
       .dpad { grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,40px); gap:4px; }
       .direction { width:44px; height:40px; }
       .meters { width:min(190px,48%); gap:5px; }
@@ -173,7 +187,7 @@
       .footnote { width:calc(100% - 26px); }
     }
     @media (max-width: 390px) {
-      .stage-wrap { height:370px; min-height:370px; }
+      .stage-wrap { height:400px; min-height:400px; }
       .side-stack { grid-template-columns:1fr; }
       .side-panel:last-child { grid-column:auto; }
       .game-meta .secondary-meta { display:none; }
@@ -205,15 +219,15 @@
     <section class="intro">
       <div>
         <p class="eyebrow">Das wohl wurstigste Hundespiel</p>
-        <h1>Wurst in die Luft.<br>Hund in die Legende.</h1>
+        <h1>Pfoten voran.<br>Wurst im Blick.</h1>
       </div>
-      <p class="intro-copy">Wähle deinen Menschen, flitze durch den Parkour und fang jede Wurst rechtzeitig. Verpasst du den Countdown, wird dein Hund hungriger.</p>
+      <p class="intro-copy">Lauf deinem Menschen davon, flitze durch immer neue Hundeparks und schnapp dir jede Wurst. Die Kamera folgt dir direkt hinter den Pfoten.</p>
     </section>
 
     <div class="layout">
       <section class="game-panel" aria-label="3D-Spiel Wurstfang">
         <div class="game-head">
-          <div class="game-title"><span class="live-dot"></span> PARKRUNDE <span style="color:#71806e;font-weight:600">/ Level <span id="level">1</span></span></div>
+          <div class="game-title"><span class="live-dot"></span> <span id="park-name">WIESENPARK</span> <span style="color:#71806e;font-weight:600">/ Level <span id="level">1</span></span><span id="difficulty-label" class="tag" style="padding:4px 7px;font-size:8px">NORMAL</span></div>
           <div class="game-meta"><span>BESTZEIT <strong id="best-score">0</strong></span><span class="secondary-meta">RUNDE <strong id="elapsed">00:00</strong></span></div>
         </div>
         <div class="stage-wrap" id="stage-wrap">
@@ -238,21 +252,24 @@
           <div class="overlay" id="overlay">
             <div class="modal">
               <div class="modal-dog" aria-hidden="true">🐕‍🦺🌭</div>
-              <h2 id="overlay-title">Wähle deinen Menschen</h2>
-              <p id="overlay-copy">Jede Person wirft anders und bringt eine eigene Fähigkeit mit. Fange jede Wurst, bevor ihr Timer abläuft — sonst sinkt der Hungerbalken.</p>
-              <div class="owner-grid" id="owner-grid" aria-label="Besitzer auswählen"></div>
-              <button class="primary" id="start-button" type="button"><span aria-hidden="true">▶</span> Parkour starten</button>
-              <div class="modal-foot">Verpasst du zu viele Würste, verhungert dein Hund. Spring mit Leertaste über Hürden.</div>
+              <h2 id="overlay-title">Dein Park-Abenteuer</h2>
+              <p id="overlay-copy">Wähle Hund, Schwierigkeitsgrad und Mensch. Lauf durch neue Parks, weiche Hindernissen aus und fang die Würste, bevor der Timer endet.</p>
+              <div class="selection-label">Dein Hund</div><div class="dog-grid" id="dog-grid" aria-label="Hunderasse auswählen"></div>
+              <div class="selection-label">Schwierigkeit</div><div class="difficulty-grid" id="difficulty-grid" aria-label="Schwierigkeit auswählen"></div>
+              <div class="selection-label">Dein Mensch</div><div class="owner-grid" id="owner-grid" aria-label="Besitzer auswählen"></div>
+              <button class="primary" id="start-button" type="button"><span aria-hidden="true">▶</span> Abenteuer starten</button>
+              <div class="modal-foot">WASD / Pfeile zum Laufen · Leertaste zum Springen · Würste fangen, sonst wird dein Hund hungrig.</div>
             </div>
           </div>
         </div>
-        <div class="stage-foot"><span>Freie Bewegung · Wurst fangen · Hürden überspringen</span><span class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> bewegen · <kbd>Leertaste</kbd> springen · <kbd>E</kbd> Fähigkeit</span></div>
+        <div class="stage-foot"><span><span id="park-subtitle">Endloser Hundepark · dein Mensch ist hinter dir</span></span><span class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> bewegen · <kbd>Leertaste</kbd> springen · <kbd>E</kbd> Fähigkeit</span></div>
       </section>
 
       <div class="side-stack">
         <aside class="side-panel">
           <h2 class="side-heading">Dein Fangteam <span class="tag" id="mood">STARTKLAR</span></h2>
           <div class="owner-summary"><span class="avatar" id="owner-avatar">👩🏻</span><strong id="owner-name">Leni</strong><small id="owner-difficulty">LEICHT</small></div>
+          <div class="owner-summary"><span class="avatar" id="dog-avatar-summary">🐕</span><strong id="dog-name-summary">Golden</strong><small>DEIN HUND</small></div>
           <div class="stat-grid">
             <div class="stat"><div class="stat-label">Würste</div><div class="stat-value"><span id="sausage-count">0</span> <small>Stück</small></div></div>
             <div class="stat"><div class="stat-label">Knuffigkeit</div><div class="stat-value"><span id="chonk-value">1.0</span><small>×</small></div></div>
@@ -264,7 +281,7 @@
 
         <aside class="side-panel">
           <h2 class="side-heading">So wird gespielt <span aria-hidden="true">🐾</span></h2>
-          <div class="tip"><span class="tip-icon">↔</span><span><strong>Parkour:</strong> Frei in vier Richtungen laufen und Hindernisse umrunden.</span></div>
+          <div class="tip"><span class="tip-icon">🎥</span><span><strong>Third Person:</strong> Die Kamera bleibt hinter deinem Hund. Dein Mensch läuft hinterher.</span></div>
           <div class="tip"><span class="tip-icon">⌨</span><span><strong>Am PC:</strong> WASD oder Pfeile, Leertaste zum Springen, E für deine Fähigkeit.</span></div>
           <div class="tip"><span class="tip-icon">☝</span><span><strong>Am Handy:</strong> Steuerkreuz halten, auf der Wiese ziehen, mit „Springen“ über Hürden und „Fähigkeit“ für den Spezialmove.</span></div>
         </aside>
@@ -301,8 +318,15 @@
     const installButton = document.querySelector("#install-button");
     const installNote = document.querySelector("#install-note");
     const ownerGrid = document.querySelector("#owner-grid");
+    const dogGrid = document.querySelector("#dog-grid");
+    const difficultyGrid = document.querySelector("#difficulty-grid");
+    const difficultyLabelEl = document.querySelector("#difficulty-label");
+    const parkNameEl = document.querySelector("#park-name");
+    const parkSubtitleEl = document.querySelector("#park-subtitle");
     const ownerNameEl = document.querySelector("#owner-name");
     const ownerAvatarEl = document.querySelector("#owner-avatar");
+    const dogNameEl = document.querySelector("#dog-name-summary");
+    const dogAvatarEl = document.querySelector("#dog-avatar-summary");
     const ownerDifficultyEl = document.querySelector("#owner-difficulty");
     const abilityNameEl = document.querySelector("#ability-name");
     const abilityDescriptionEl = document.querySelector("#ability-description");
@@ -320,6 +344,15 @@
       { id:"mara", name:"Mara", avatar:"👩🏽‍🦱", difficulty:"Schwer", shirt:0x8b587c, pants:0x463c55, skin:0x9d694d, hair:0x2d2521, catchBonus:-.13, moveSpeed:5.6, throwSpeed:1.28, abilityName:"Turbo-Sprint", abilityKind:"sprint", abilityText:"Kurzer Sprint mit Extraschub", abilityDuration:3.2 }
     ];
     let selectedOwner = ownerProfiles[0];
+    const dogProfiles=[{id:"golden",name:"Golden",emoji:"🐕",coat:0xd9a05f,light:0xf0cd91,ear:0x9b6845,body:[.57,.48,.82],earShape:[.16,.29,.13],tail:.38},{id:"corgi",name:"Corgi",emoji:"🐶",coat:0xc9864b,light:0xf5dfb3,ear:0x75452f,body:[.69,.43,.66],earShape:[.2,.31,.14],tail:.15},{id:"husky",name:"Husky",emoji:"🐺",coat:0x75889a,light:0xe9edf0,ear:0x405365,body:[.59,.5,.86],earShape:[.15,.34,.14],tail:.43},{id:"dalmatian",name:"Dalmatiner",emoji:"🐾",coat:0xf2eee3,light:0xffffff,ear:0x3c3938,body:[.54,.48,.87],earShape:[.12,.28,.1],tail:.34},{id:"shiba",name:"Shiba",emoji:"🦊",coat:0xc36f3b,light:0xf2d6ae,ear:0x75452f,body:[.56,.52,.76],earShape:[.14,.3,.12],tail:.28}];
+    let selectedDog=dogProfiles[0];
+    const difficultyProfiles=[{id:"easy",name:"Entspannt",speed:.84,throw:.82,hungerLoss:26,obstacles:1},{id:"normal",name:"Normal",speed:1,throw:1,hungerLoss:36,obstacles:1.35},{id:"hard",name:"Pfoten-Profi",speed:1.22,throw:1.2,hungerLoss:44,obstacles:1.7}];
+    let selectedDifficulty=difficultyProfiles[1];
+    function renderDogOptions(){dogGrid.replaceChildren();for(const d of dogProfiles){const b=document.createElement("button");b.type="button";b.className="dog-option"+(d.id===selectedDog.id?" selected":"");b.dataset.dog=d.id;b.setAttribute("aria-pressed",String(d.id===selectedDog.id));const icon=document.createElement("span");icon.className="dog-emoji";icon.setAttribute("aria-hidden","true");icon.textContent=d.emoji;const label=document.createElement("span");label.className="dog-label";label.textContent=d.name;b.append(icon,label);dogGrid.append(b);}}
+    function renderDifficultyOptions(){difficultyGrid.replaceChildren();for(const d of difficultyProfiles){const b=document.createElement("button");b.type="button";b.className="difficulty-option"+(d.id===selectedDifficulty.id?" selected":"");b.dataset.difficulty=d.id;b.setAttribute("aria-pressed",String(d.id===selectedDifficulty.id));b.textContent=d.name;difficultyGrid.append(b);}}
+    renderDogOptions();renderDifficultyOptions();
+    dogGrid.addEventListener("click",event=>{const option=event.target.closest("[data-dog]");if(!option)return;selectedDog=dogProfiles.find(d=>d.id===option.dataset.dog)||dogProfiles[0];renderDogOptions();dogNameEl.textContent=selectedDog.name;dogAvatarEl.textContent=selectedDog.emoji;applyDogAppearance();});
+    difficultyGrid.addEventListener("click",event=>{const option=event.target.closest("[data-difficulty]");if(!option)return;selectedDifficulty=difficultyProfiles.find(d=>d.id===option.dataset.difficulty)||difficultyProfiles[1];difficultyLabelEl.textContent=selectedDifficulty.name;renderDifficultyOptions();});
     function renderOwnerOptions() {
       ownerGrid.innerHTML = ownerProfiles.map((profile) => `<button class="owner-option${profile.id === selectedOwner.id ? " selected" : ""}" type="button" data-owner="${profile.id}" aria-pressed="${profile.id === selectedOwner.id}"><span class="owner-avatar" aria-hidden="true">${profile.avatar}</span><span class="owner-name">${profile.name}</span><span class="owner-difficulty">${profile.difficulty}</span><span class="owner-skill">${profile.abilityName}</span></button>`).join("");
     }
@@ -341,12 +374,12 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xacca91);
     scene.fog = new THREE.Fog(0xacca91, 20, 43);
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
-    camera.position.set(0, 7.5, 14.5);
-    camera.lookAt(0, 1.1, 1.05);
+    const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 110);
+    camera.position.set(0, 4.45, 7.5);
+    camera.lookAt(0, 1.05, -4.5);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.55));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 720 ? 1.2 : 1.55));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -357,7 +390,7 @@
     const sun = new THREE.DirectionalLight(0xfff0d7, 3.2);
     sun.position.set(-5, 11, 6);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(window.innerWidth < 720 ? 512 : 1024, window.innerWidth < 720 ? 512 : 1024);
     sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
     sun.shadow.camera.top = 13; sun.shadow.camera.bottom = -13;
     sun.shadow.bias = -0.0005;
@@ -367,7 +400,7 @@
     const mats = {
       grass: mat(0x77a654), grassLight: mat(0x86b45e), grassDark: mat(0x60904d), path: mat(0xc5ac78),
       fence: mat(0xe5d6aa), wood: mat(0x986c45), leaf1: mat(0x5d914c), leaf2: mat(0x7da64f),
-      coat: mat(0xe6a45e), coatLight: mat(0xf0c078), muzzle: mat(0xf5dfbd), ear: mat(0x74503d),
+      coat: mat(0xe6a45e), coatLight: mat(0xf0c078), muzzle: mat(0xf5dfbd), ear: mat(0x74503d), spot: mat(0x272a29),
       nose: mat(0x242522, 0.35), eye: mat(0x24251f, 0.35), collar: mat(0x3c7483, 0.45, { metalness: 0.1 }),
       gold: mat(0xf3cb52, 0.45, { metalness: 0.1 }), shirt: mat(0x4a6680), pants: mat(0x3c4d53), skin: mat(0xe9b58e),
       hair: mat(0x493a2d), sausage: new THREE.MeshPhysicalMaterial({ color:0x8f2f25, roughness:.25, metalness:.02, clearcoat:.72, clearcoatRoughness:.2 }),
@@ -381,12 +414,13 @@
     }
     const sphereGeo = new THREE.SphereGeometry(1, 18, 14);
     const cylGeo = (radiusTop, radiusBottom, height, segments = 10) => new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments);
-    const ground = mesh(new THREE.PlaneGeometry(90, 90), mats.grass, scene, 0, -0.08, 0);
+    const ground = mesh(new THREE.PlaneGeometry(150, 150), mats.grass, scene, 0, -0.08, 0);
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-    const path = mesh(new THREE.PlaneGeometry(7.7, 13), mats.path, scene, 0, -0.045, 0);
+    const path = mesh(new THREE.PlaneGeometry(9.6, 126), mats.path, scene, 0, -0.045, -8);
     path.rotation.x = -Math.PI / 2;
-    const laneStripe = mesh(new THREE.PlaneGeometry(0.045, 11.8), mat(0xe4d2a2, 1), scene, 0, -0.02, 0);
-    laneStripe.rotation.x = -Math.PI / 2;
+    const laneMarks = new THREE.Group(); scene.add(laneMarks);
+    const laneMarkMaterial = mat(0xe7d7ac, .95);
+    for(let i=0;i<18;i++){const mark=mesh(new THREE.BoxGeometry(.08,.018,1.2),laneMarkMaterial,laneMarks,0,-.018,8-i*6);mark.receiveShadow=false;}
     // Grass edge patches add depth without heavy textures or network assets.
     for (let i = 0; i < 36; i++) {
       const x = (Math.random() - .5) * 25;
@@ -396,8 +430,9 @@
       patch.rotation.x = -Math.PI / 2; patch.receiveShadow = false; patch.castShadow = false;
     }
 
+    const movingScenery=[];
     function addTree(x, z, size = 1) {
-      const tree = new THREE.Group(); tree.position.set(x, 0, z); scene.add(tree);
+      const tree = new THREE.Group(); tree.position.set(x, 0, z); scene.add(tree); movingScenery.push(tree);
       mesh(cylGeo(.17, .27, 1.35, 8), mats.wood, tree, 0, .66 * size, 0, size, size, size);
       mesh(sphereGeo, mats.leaf1, tree, 0, 1.82 * size, 0, .95 * size, 1.1 * size, .9 * size);
       mesh(sphereGeo, mats.leaf2, tree, -.35 * size, 1.72 * size, .05, .6 * size, .68 * size, .58 * size);
@@ -405,25 +440,22 @@
       return tree;
     }
     addTree(-7.3, -3.4, 1.45); addTree(7.4, -2.6, 1.55); addTree(-9, 3.4, 1.2); addTree(9, 4, 1.28);
-    // A little fence, set behind the thrower.
-    for (let i = -5; i <= 5; i++) {
-      mesh(cylGeo(.055, .07, 1.2, 7), mats.fence, scene, i * 1.1, .6, -8.15);
-      const cap = mesh(sphereGeo, mats.fence, scene, i * 1.1, 1.23, -8.15, .09, .09, .09);
-      cap.castShadow = false;
-    }
-    for (const y of [.35, .9]) {
-      const rail = mesh(new THREE.BoxGeometry(11.6, .13, .14), mats.fence, scene, 0, y, -8.15);
-      rail.castShadow = true;
-    }
+    for(let i=0;i<12;i++){const side=i%2?-1:1;addTree(side*(7.5+(i%3)*1.1),-12-i*8,.82+(i%3)*.2);}
+    for(const tree of movingScenery)tree.userData.baseLeafScales=tree.children.slice(1).map(leaf=>leaf.scale.clone());
+    const parkPropsByTheme=[new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group()];
+    for(const group of parkPropsByTheme)scene.add(group);
+    function addParkProp(theme,x,z,kind){const themeGroup=parkPropsByTheme[theme];const prop=new THREE.Group();prop.position.set(x,0,z);themeGroup.add(prop);movingScenery.push(prop);if(kind==="pine"){mesh(new THREE.ConeGeometry(.75,2.4,8),mats.leaf1,prop,0,1.2,0);mesh(cylGeo(.07,.1,.7,7),mats.wood,prop,0,.35,0);}else if(kind==="umbrella"){mesh(cylGeo(.045,.045,1.65,8),mats.wood,prop,0,.82,0);const canopy=mesh(new THREE.ConeGeometry(.9,.42,12),mat(0xe58a56,.72),prop,0,1.75,0);canopy.rotation.x=Math.PI;}else{mesh(sphereGeo,mat(0xd77a39,.78),prop,0,.3,0,.46,.34,.38);mesh(cylGeo(.055,.08,.2,7),mats.leaf1,prop,0,.56,0);}}
+    for(const side of [-1,1]){addParkProp(1,side*5.5,-21,"pine");addParkProp(1,side*5.5,-58,"pine");addParkProp(2,side*5.5,-25,"umbrella");addParkProp(2,side*5.5,-62,"umbrella");addParkProp(3,side*5.5,-31,"pumpkin");addParkProp(3,side*5.5,-67,"pumpkin");}
+    // The tree-lined running track leaves a clear sightline ahead.
     // Flower dots keep the park lively while staying cheap to render.
     for (let i = 0; i < 34; i++) {
       const x = (Math.random() < .5 ? -1 : 1) * (4.4 + Math.random() * 4.5);
       const z = -5 + Math.random() * 11;
-      mesh(sphereGeo, i % 2 ? mats.flowerA : mats.flowerB, scene, x, .13, z, .1, .1, .1).castShadow = false;
+      const flower=mesh(sphereGeo, i % 2 ? mats.flowerA : mats.flowerB, scene, x, .13, z, .1, .1, .1);flower.castShadow=false;movingScenery.push(flower);
     }
 
     const owner = new THREE.Group();
-    owner.position.set(.9, 0, -6.05); scene.add(owner);
+    owner.position.set(.25, 0, 3.15); owner.rotation.y = Math.PI; scene.add(owner);
     const ownerShirtMeshes = [], ownerSkinMeshes = [], ownerHairMeshes = [], ownerPantsMeshes = [];
     ownerPantsMeshes.push(mesh(sphereGeo, mats.pants, owner, -.14, .52, 0, .18, .52, .2));
     ownerPantsMeshes.push(mesh(sphereGeo, mats.pants, owner, .17, .52, 0, .18, .52, .2));
@@ -459,8 +491,10 @@
     }
     applyOwnerAppearance();
 
-    const dog = new THREE.Group(); dog.position.set(0, 0, .05); scene.add(dog);
+    const dog = new THREE.Group(); dog.position.set(0, 0, .1); dog.rotation.y = Math.PI; scene.add(dog);
     const body = mesh(sphereGeo, mats.coat, dog, 0, .77, -.03, .57, .48, .82);
+    const breedSpots=[];
+    for(const side of [-1,1]) for(const [x,y,z,size] of [[.82,.3,.28,.13],[.82,-.15,-.12,.1],[.6,.15,-.58,.12]]) breedSpots.push(mesh(sphereGeo,mats.spot,body,side*x,y,z,size,size*.8,.055));
     const chest = mesh(sphereGeo, mats.coatLight, dog, 0, .78, .54, .52, .5, .47);
     const neck = mesh(sphereGeo, mats.coatLight, dog, 0, 1.08, .62, .35, .39, .36);
     const head = new THREE.Group(); head.position.set(0, 1.39, .67); dog.add(head);
@@ -491,15 +525,17 @@
     let fatness = 0;
     function updateDogSize() {
       const f = Math.min(fatness, 12);
-      body.scale.set(.57 + f * .048, .48 + f * .03, .82 + f * .045);
-      chest.scale.set(.52 + f * .035, .5 + f * .025, .47 + f * .02);
-      dog.scale.y = 1 + Math.min(f, 9) * .012;
+      const breedBody=selectedDog.body;
+      body.scale.set(breedBody[0]+f*.048,breedBody[1]+f*.03,breedBody[2]+f*.045);
+      chest.scale.set(breedBody[0]*.91+f*.035,breedBody[1]+f*.025,breedBody[2]*.57+f*.02);
+      dog.scale.y=(selectedDog.id==="corgi"?.78:1)+Math.min(f,9)*.012;
       dog.userData.catchRadius = .68 + Math.min(f, 10) * .026;
       dog.userData.collisionRadius = .42 + Math.min(f, 10) * .014;
       chonkEl.textContent = (1 + f * .08).toFixed(1);
       roundnessFill.style.width = `${Math.min(100, 8 + f * 7.4)}%`;
     }
-    updateDogSize();
+    function applyDogAppearance(){mats.coat.color.setHex(selectedDog.coat);mats.coatLight.color.setHex(selectedDog.light);mats.ear.color.setHex(selectedDog.ear);for(const ear of ears)ear.scale.set(...selectedDog.earShape);for(const spot of breedSpots)spot.visible=selectedDog.id==="dalmatian";tail.scale.set(.13,.15,selectedDog.tail);updateDogSize();}
+    applyDogAppearance();
 
     const sausages = [];
     const sausageGeo = new THREE.CapsuleGeometry(.16, .48, 7, 16);
@@ -525,28 +561,32 @@
       part.position.set(x,y,z); part.castShadow = true; part.receiveShadow = true; group.add(part); return part;
     }
     function buildObstacleLevel(level) {
-      obstacleGroup.clear(); obstacles = [];
-      if (level <= 1) return;
-      const layout = [...(obstacleLayouts[Math.min(level, 5)] || obstacleLayouts[5])];
-      if (level > 5) {
-        const extraSpots = [[-1.55,.1,"cone"],[1.45,-.35,"hurdle"],[.15,2.9,"crate"],[-.8,-2.85,"hurdle"],[3.3,.15,"cone"],[.2,1.25,"crate"]];
-        layout.push(...extraSpots.slice(0,Math.min(extraSpots.length,level-5)));
-      }
-      for (const [x,z,type] of layout) {
-        const group = new THREE.Group(); group.position.set(x,0,z); obstacleGroup.add(group);
-        if (type === "cone") {
-          addObstaclePart(obstacleGeometries.cone, obstacleMaterials.orange, group, 0, .39, 0);
-          addObstaclePart(obstacleGeometries.coneStripe, obstacleMaterials.white, group, 0, .3, 0);
-          obstacles.push({x,z,radius:.4,height:.78,type});
-        } else if (type === "hurdle") {
-          addObstaclePart(obstacleGeometries.post, obstacleMaterials.blue, group, -.4, .39, 0);
-          addObstaclePart(obstacleGeometries.post, obstacleMaterials.blue, group, .4, .39, 0);
-          addObstaclePart(obstacleGeometries.rail, obstacleMaterials.orange, group, 0, .62, 0);
-          obstacles.push({x,z,radius:.58,height:.76,type});
-        } else {
-          addObstaclePart(obstacleGeometries.crate, obstacleMaterials.wood, group, 0, .34, 0);
-          addObstaclePart(obstacleGeometries.crateStripe, obstacleMaterials.dark, group, 0, .35, 0);
-          obstacles.push({x,z,radius:.56,height:.68,type});
+      obstacleGroup.clear(); obstacles=[];
+      const count=Math.min(8,Math.ceil((3+(level-1)*.7)*selectedDifficulty.obstacles));
+      const kinds=["cone","hurdle","crate"];
+      for(let i=0;i<count;i++){
+        const type=kinds[(i+level)%kinds.length];
+        const x=THREE.MathUtils.randFloat(-2.6,2.6),z=-12-i*11.5;
+        const group=new THREE.Group();group.position.set(x,0,z);obstacleGroup.add(group);
+        if(type==="cone"){
+          addObstaclePart(obstacleGeometries.cone,obstacleMaterials.orange,group,0,.39,0);
+          addObstaclePart(obstacleGeometries.coneStripe,obstacleMaterials.white,group,0,.3,0);
+          obstacles.push({group,radius:.48,height:.78,type});
+        }else if(type==="hurdle"){
+          addObstaclePart(obstacleGeometries.post,obstacleMaterials.blue,group,-.4,.39,0);
+          addObstaclePart(obstacleGeometries.post,obstacleMaterials.blue,group,.4,.39,0);
+          addObstaclePart(obstacleGeometries.rail,obstacleMaterials.orange,group,0,.62,0);
+          obstacles.push({group,radius:.62,height:.76,type});
+        }else{
+          addObstaclePart(obstacleGeometries.crate,obstacleMaterials.wood,group,0,.34,0);
+          addObstaclePart(obstacleGeometries.crateStripe,obstacleMaterials.dark,group,0,.35,0);
+          obstacles.push({group,radius:.6,height:.68,type});
+        }
+        if(level>=2 && i%Math.max(2,Math.round(4/selectedDifficulty.obstacles))===1){
+          const twin=new THREE.Group();twin.position.set(x<0?2.45:-2.45,0,z-1.6);obstacleGroup.add(twin);
+          addObstaclePart(obstacleGeometries.cone,obstacleMaterials.orange,twin,0,.39,0);
+          addObstaclePart(obstacleGeometries.coneStripe,obstacleMaterials.white,twin,0,.3,0);
+          obstacles.push({group:twin,radius:.48,height:.78,type:"cone"});
         }
       }
     }
@@ -570,11 +610,11 @@
     let throwTimer = 0;
     function throwSausage() {
       const item = makeSausage();
-      item.group.position.set(.48, 1.76, -4.65);
+      item.group.position.set(owner.position.x, 1.8, owner.position.z-.65);
       item.targetX = randomTargetX();
-      item.startX = .48;
-      item.flight = THREE.MathUtils.clamp(2.3 / (selectedOwner.throwSpeed * (1 + (currentLevel - 1) * .1)), .88, 2.5);
-      item.startZ = -4.65; item.endZ = 3.7;
+      item.startX = owner.position.x;
+      item.flight = THREE.MathUtils.clamp(2.3 / (selectedOwner.throwSpeed * selectedDifficulty.throw * (1 + (currentLevel - 1) * .08)), .9, 2.6);
+      item.startZ = owner.position.z-.65; item.endZ = dog.position.z-.15;
       item.age = 0;
       sausages.push(item);
       throwingArm.rotation.x = -.65;
@@ -597,6 +637,15 @@
     let abilityCooldown = 0;
     let currentLevel = 1;
     let elapsed = 0;
+    const parkProfiles=[
+      {name:"WIESENPARK",subtitle:"Sonnige Wiesen · der Lauf beginnt",sky:0xacca91,fog:0xacca91,grass:0x77a654,path:0xc5ac78,leaf1:0x5d914c,leaf2:0x7da64f},
+      {name:"WALDPFOTEN",subtitle:"Waldpfad · dichter und kurviger",sky:0x829b83,fog:0x829b83,grass:0x587a4a,path:0x9b896d,leaf1:0x355d44,leaf2:0x527b50},
+      {name:"STRANDRUNDE",subtitle:"Küstenpfad · sandig und schnell",sky:0x9cc9ce,fog:0x9cc9ce,grass:0x92ad77,path:0xd9bd86,leaf1:0x58896d,leaf2:0x9aaa5c},
+      {name:"HERBSTGARTEN",subtitle:"Herbstgarten · volle Hindernisstrecke",sky:0xb49377,fog:0xb49377,grass:0x81764c,path:0xb69062,leaf1:0x9b5535,leaf2:0xd28b40}
+    ];
+    let currentPark=0;
+    function applyPark(level){const index=Math.floor((level-1)/3)%parkProfiles.length;if(index===currentPark&&level!==1)return;currentPark=index;const park=parkProfiles[index];scene.background.setHex(park.sky);scene.fog.color.setHex(park.fog);mats.grass.color.setHex(park.grass);mats.path.color.setHex(park.path);mats.leaf1.color.setHex(park.leaf1);mats.leaf2.color.setHex(park.leaf2);parkNameEl.textContent=park.name;parkSubtitleEl.textContent=park.subtitle;parkPropsByTheme.forEach((props,i)=>props.visible=i===index);const shape=index===1?[.82,1.55,.82]:index===2?[1.28,.72,1.15]:[1,1,1];for(const tree of movingScenery){if(!tree.userData.baseLeafScales)continue;tree.children.slice(1).forEach((leaf,i)=>leaf.scale.copy(tree.userData.baseLeafScales[i]).multiply(new THREE.Vector3(...shape)));}}
+    applyPark(1);
     let lastTimestamp = performance.now();
     let elapsedUi = 0, meterUi = 0;
     bestEl.textContent = String(best);
@@ -665,16 +714,17 @@
       if (nextLevel !== currentLevel) {
         currentLevel = nextLevel;
         buildObstacleLevel(currentLevel);
-        updateMood(`LEVEL ${currentLevel}`);
+        applyPark(currentLevel);
+        updateMood(`${parkProfiles[currentPark].name} · LEVEL ${currentLevel}`);
       }
       document.querySelector("#level").textContent = String(currentLevel);
     }
     function startGame() {
       score = 0; hunger = 100; fatness = 0; dogX = 0; dogZ = .05; dogVelocityX = 0; dogVelocityZ = 0; dogJumpHeight = 0; dogJumpVelocity = 0;
-      abilityTime = 0; abilityCooldown = 0; currentLevel = 1; elapsed = 0; elapsedUi = 0; throwTimer = .65;
+      abilityTime = 0; abilityCooldown = 0; currentLevel = 1; currentPark=-1; applyPark(1); elapsed = 0; elapsedUi = 0; throwTimer = .65;
       for (const item of sausages) scene.remove(item.group);
       sausages.length = 0;
-      buildObstacleLevel(1); dog.position.set(dogX,0,dogZ);
+      buildObstacleLevel(1); dog.position.set(dogX,0,dogZ); owner.position.set(dogX*.7+.55,0,dogZ+3.5);
       scoreEl.textContent = "0"; countEl.textContent = "0"; updateDogSize(); updateHunger(); updateTimer(); updateCatchTimer(); updateAbilityUi(); updateMood("LOS GEHT’S");
       state = "playing"; overlay.classList.add("hidden"); canvas.focus({ preventScroll: true });
       updateAbilityUi();
@@ -702,7 +752,7 @@
     function missSausage(item) {
       scene.remove(item.group);
       const index = sausages.indexOf(item); if (index >= 0) sausages.splice(index, 1);
-      hunger = Math.max(0, hunger - 36); updateHunger(); updateMood(hunger === 0 ? "HUNGER!" : "HUNGRIG!");
+      hunger = Math.max(0, hunger - selectedDifficulty.hungerLoss); updateHunger(); updateMood(hunger === 0 ? "HUNGER!" : "HUNGRIG!");
       dog.userData.oops = .28;
       if (hunger <= 0) endGame();
     }
@@ -750,7 +800,7 @@
       const width = Math.max(1, stage.clientWidth);
       const height = Math.max(1, stage.clientHeight);
       camera.aspect = width / height;
-      camera.fov = width < 600 ? 47 : 42;
+      camera.fov = width < 600 ? 63 : 58;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     });
@@ -761,7 +811,10 @@
       const dt = Math.min(.045, (timestamp - lastTimestamp) / 1000 || 0);
       lastTimestamp = timestamp;
       const t = timestamp / 1000;
-      owner.position.y = Math.sin(t * 1.7) * .022;
+      owner.position.y = Math.abs(Math.sin(t * 13)) * .055;
+      owner.position.x += (dog.position.x*.72+.55-owner.position.x)*Math.min(1,dt*2.4);
+      owner.position.z=dog.position.z+3.5;
+      ownerPantsMeshes.forEach((leg,i)=>leg.rotation.x=Math.sin(t*13+i*Math.PI)*.3);
       throwingArm.rotation.x += (0 - throwingArm.rotation.x) * Math.min(1, dt * 3.2);
       tailPivot.rotation.x = Math.sin(t * 5.2) * .38;
       tailPivot.rotation.z = Math.sin(t * 3.4) * .14;
@@ -786,10 +839,15 @@
         const maxSpeed = selectedOwner.moveSpeed * sprintMultiplier;
         const speed = Math.hypot(dogVelocityX,dogVelocityZ);
         if (speed > maxSpeed) { dogVelocityX *= maxSpeed / speed; dogVelocityZ *= maxSpeed / speed; }
-        let nextX = THREE.MathUtils.clamp(dogX + dogVelocityX * dt, -3.7, 3.7);
-        let nextZ = THREE.MathUtils.clamp(dogZ + dogVelocityZ * dt, -3.1, 3.8);
+        let nextX = THREE.MathUtils.clamp(dogX + dogVelocityX * dt, -3.9, 3.9);
+        let nextZ = THREE.MathUtils.clamp(dogZ + dogVelocityZ * dt, -2.8, 2.6);
+        const runSpeed=(5.1+currentLevel*.38)*selectedDifficulty.speed;
+        for(const obstacle of obstacles){obstacle.group.position.z+=runSpeed*dt;if(obstacle.group.position.z>7.5){obstacle.group.position.z=Math.min(...obstacles.map(item=>item.group.position.z))-11.5;obstacle.group.position.x=THREE.MathUtils.randFloat(-2.8,2.8);}}
+        for(const mark of laneMarks.children){mark.position.z+=runSpeed*dt;if(mark.position.z>10)mark.position.z-=108;}
+        for(const prop of movingScenery){prop.position.z+=runSpeed*dt;if(prop.position.z>14)prop.position.z-=108;}
+        ground.position.z=dog.position.z;path.position.z=dog.position.z-8;
         for (const obstacle of obstacles) {
-          const dx = nextX - obstacle.x, dz = nextZ - obstacle.z;
+          const dx = nextX - obstacle.group.position.x, dz = nextZ - obstacle.group.position.z;
           if (Math.hypot(dx,dz) < obstacle.radius + dog.userData.collisionRadius && dogJumpHeight < obstacle.height) {
             if (Math.abs(dx) > Math.abs(dz)) { nextX = dogX; dogVelocityX = 0; }
             else { nextZ = dogZ; dogVelocityZ = 0; }
@@ -804,16 +862,17 @@
           dogJumpVelocity -= 13.5 * dt;
           if (dogJumpHeight === 0) dogJumpVelocity = 0;
         }
-        dog.position.y = dogJumpHeight + Math.sin(t * 11) * Math.min(.04, speed * .008) + (dog.userData.happy > 0 ? Math.sin(t * 26) * .11 : 0);
+        dog.position.y = dogJumpHeight + Math.sin(t * 11) * .035 + (dog.userData.happy > 0 ? Math.sin(t * 26) * .11 : 0);
         if (speed > .12) dog.rotation.y = Math.atan2(dogVelocityX, dogVelocityZ);
+        else dog.rotation.y += (Math.PI-dog.rotation.y)*Math.min(1,dt*5);
         dog.rotation.z = THREE.MathUtils.clamp(-dogVelocityX * .025, -.15, .15);
         if (dog.userData.happy > 0) dog.userData.happy -= dt;
         if (dog.userData.oops > 0) { dog.userData.oops -= dt; dog.rotation.z = Math.sin(t * 45) * .16; }
         if (dog.userData.bump > 0) { dog.userData.bump -= dt; dog.rotation.z = Math.sin(t * 42) * .11; }
-        for (const leg of legs) leg.rotation.x = Math.sin(t * 16) * Math.min(.38, speed * .07);
+        for (const leg of legs) leg.rotation.x = Math.sin(t * 16) * Math.min(.38, .28 + speed * .025);
         if (sausages.length === 0) {
           throwTimer -= dt;
-          if (throwTimer <= 0) { throwSausage(); throwTimer = Math.max(.45, 1.25 - (currentLevel - 1) * .09); }
+          if (throwTimer <= 0) { throwSausage(); throwTimer = Math.max(.45, 1.4 - (currentLevel - 1) * .08); }
         }
         for (const item of [...sausages]) {
           const slowFactor = selectedOwner.abilityKind === "slow" && abilityTime > 0 ? .43 : 1;
@@ -833,6 +892,11 @@
           else if (p >= 1) missSausage(item);
         }
       }
+      const cameraX=dog.position.x*.38,cameraZ=dog.position.z+8;
+      camera.position.x+=(cameraX-camera.position.x)*Math.min(1,dt*4);
+      camera.position.y+=((4.45+dogJumpHeight*.16)-camera.position.y)*Math.min(1,dt*3);
+      camera.position.z+=(cameraZ-camera.position.z)*Math.min(1,dt*4);
+      camera.lookAt(dog.position.x*.55,1.05,dog.position.z-4.2);
       renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);

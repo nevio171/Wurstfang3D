@@ -1,18 +1,19 @@
-# Wurstfang 3D
+# Wurstfang 3D — Hundepark-Parkour
 
-Ein kleines, installierbares 3D-Hundespiel für Desktop und Handy.
+Ein installierbares 3D-Laufspiel für PC und Handy. Die Kamera folgt dem Hund von hinten, während sein Mensch hinter ihm herläuft.
 
-- **Besitzer:** Leni (leicht, Wurstmagnet), Ben (mittel, Zeitlupen-Pfiff) oder Mara (schwer, Turbo-Sprint).
-- **PC:** WASD oder Pfeiltasten bewegen, Leertaste springt, E aktiviert die Spezialfähigkeit.
-- **Handy:** Steuerkreuz oder Wischen bewegen, dazu Sprung- und Fähigkeitsknopf.
-- **Parkour:** Mit jedem Level kommen mehr Hindernisse und schnellere Würfe dazu. Umrunden oder über Hürden springen.
-- **Hunger:** Jede Wurst hat einen sichtbaren Countdown. Verpasste Würste leeren den Hungerbalken; bei null endet die Runde.
-- **Fangen:** Jede gefangene Wurst gibt Punkte, stillt den Hunger und macht den Hund knuffiger.
-- **App:** Im Browsermenü installieren. Auf dem iPhone in Safari „Teilen“ → „Zum Home-Bildschirm“ verwenden.
-- **Offline:** Nach dem ersten Laden werden Spiel und 3D-Bibliothek lokal zwischengespeichert.
+- **Hunderassen:** Golden Retriever, Corgi, Husky, Dalmatiner und Shiba Inu mit eigenen Farben und Körperformen.
+- **Schwierigkeiten:** Entspannt, Normal und Pfoten-Profi verändern Lauftempo, Wurfgeschwindigkeit, Hunger und Hindernisdichte.
+- **Hundeparks:** Wiesenpark, Waldpfoten, Strandrunde und Herbstgarten wechseln im Lauf durch unterschiedliche Farben und Dekorationen.
+- **Endloser Parkour:** Der Hund läuft automatisch weiter. Mit jedem Level werden die Hindernisse dichter und das Tempo steigt.
+- **Würste:** Fang jede Wurst vor ihrem Countdown. Verpasste Würste senken den Hunger, gefangene Würste stillen ihn und machen den Hund knuffiger.
+- **Besitzer:** Leni (Wurstmagnet), Ben (Zeitlupen-Pfiff) oder Mara (Turbo-Sprint) bringen eigene Fähigkeiten mit.
+- **PC:** WASD oder Pfeiltasten zum Laufen, Leertaste zum Springen, E für die Fähigkeit.
+- **Handy:** Steuerkreuz halten oder über das Spielfeld ziehen; Sprung und Fähigkeit haben eigene Tasten.
+- **App und Offline:** Im Browsermenü installieren. Nach dem ersten Laden werden Spiel und Three.js lokal zwischengespeichert.
 
-Die Szene und ihre Figuren werden direkt im Browser mit Three.js gerendert. Externe Bild- oder Spieldienste sind nicht erforderlich.
+Die Szene wird direkt im Browser mit Three.js gerendert. Externe Bild- oder Spieldienste sind nicht erforderlich.
 
 ## Lokal starten
 
-`index.html` muss über einen lokalen Webserver geöffnet werden, damit ES-Module, Manifest und Service Worker funktionieren. Zum Beispiel: `python -m http.server 8000` im Projektordner und dann <http://localhost:8000> öffnen.
+`index.html` muss über einen lokalen Webserver geöffnet werden, damit ES-Module, Manifest und Service Worker funktionieren. Zum Beispiel `python -m http.server 8000` im Projektordner starten und dann <http://localhost:8000> öffnen.
